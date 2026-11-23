@@ -47,6 +47,9 @@
 
 ## Someday
 
+- [ ] **Licence-plate lookup (after the pilot)** — today the plate is only format-checked and recorded ("Erfasst"), never verified. A lookup API (RegCheck `/CheckSwitzerland`, ~AUD 0.30/lookup; or swisscarinfo.ch, ~CHF 0.08–0.16/credit) returns make/model/year/canton for a plate: catches fake or mistyped plates and can fill "VW Golf, 2019" on the driver card. It does NOT prove ownership (ASTRA never releases owner data), so it must not be labelled "verified".
+- [ ] **Consider driving-licence-only ID check** — set Stripe Identity to accept only a driving licence, so one check proves the person and the licence. First confirm Swiss licences are supported.
+
 - [ ] **Validate insurance cost with a Swiss broker** - AXA / Helvetia sharing-economy group policies; the ~CHF 0.40/delivery estimate in Shlep_Cost_Summary.md is US-benchmarked
   - AXA business contact: https://www.axa.ch/en/corporate-customers.html · Helvetia: https://www.helvetia.com/ch/web/en/business-customers.html
 - [ ] **Have AGB/Datenschutz reviewed by a Swiss lawyer before public launch** - drafted in-house; the visible "template" disclaimer was removed on 2026-07-21, so treat review as due diligence, not optional forever
