@@ -15,7 +15,7 @@ import { randomUUID } from 'crypto';
 import { prisma } from '../src/config';
 import { createDelivery } from '../src/services/delivery';
 import { payWithTwint } from '../src/services/payment';
-import { expireStale } from '../src/services/lifecycle';
+import { expireStale, AUTO_RESOLVE_DAYS } from '../src/services/lifecycle';
 
 if (process.env.STRIPE_SECRET_KEY) {
   console.error('Refusing to run with STRIPE_SECRET_KEY set. Use a local database in simulated-payment mode.');
@@ -45,10 +45,10 @@ async function user(role: 'both' | 'driver') {
 }
 
 /** A paid delivery in `status`, whose window ended `hoursAgo` hours ago. */
-async function delivery(senderId: string, driverId: string | null, status: string, hoursAgo: number): Promise<string> {
+async function delivery(senderId: string, driverId: string | null, status: string, hoursAgo: number, budgetCHF = 20): Promise<string> {
   const d = await createDelivery(senderId, {
     pickupAddress: ZH, deliveryAddress: WI, recipientEmail: `r-${randomUUID()}@example.com`,
-    packageSize: 'M', packageWeight: 5, budgetCHF: 20,
+    packageSize: 'M', packageWeight: 5, budgetCHF,
     deliveryWindowStart: new Date(Date.now() + DAY).toISOString(),
     deliveryWindowEnd: new Date(Date.now() + 2 * DAY).toISOString(),
   } as any);
@@ -111,6 +111,48 @@ async function main() {
   const intr = await state(interrupted);
   check('an interrupted refund is finished by the next run', intr?.paymentStatus === 'refunded', intr);
   check('first pass reported them', result.expired.includes(cases.pendingPast) && result.noShows.includes(cases.acceptedNoShow) && result.stuck.includes(cases.inTransitStuck), result);
+
+  // ── Disputes settled by rule ────────────────────────────────────────────
+  /** A paid delivery under dispute since `daysAgo`, opened by `openedBy` (null = automatic). */
+  async function dispute(senderId: string, openedBy: string | null, daysAgo: number, budgetCHF = 20) {
+    const id = await delivery(senderId, driver.id, 'in_transit', 1, budgetCHF);
+    await prisma.$executeRawUnsafe(
+      `UPDATE delivery_requests
+          SET status = 'disputed'::"DeliveryStatus", "disputeOpenedAt" = NOW() - ($2 || ' days')::interval,
+              "disputeOpenedById" = $3, "disputeReason" = 'test'
+        WHERE id = $1`,
+      id, String(daysAgo), openedBy,
+    );
+    return id;
+  }
+  const over = AUTO_RESOLVE_DAYS + 1;
+  const sender2 = await user('both');
+  const sender3 = await user('both');
+  const dc = {
+    autoDue: await dispute(sender.id, null, over),
+    autoRecent: await dispute(sender.id, null, AUTO_RESOLVE_DAYS - 1),
+    reportedSmall: await dispute(sender2.id, sender2.id, over, 20),
+    reportedLarge: await dispute(sender2.id, sender2.id, over, 80),
+    repeat1: await dispute(sender3.id, null, over + 3),
+    repeat2: await dispute(sender3.id, null, over + 2),
+    repeat3: await dispute(sender3.id, null, over + 1),
+  };
+  const sweep1 = await expireStale();
+  const sweep2 = await expireStale();
+  const ds = Object.fromEntries(await Promise.all(Object.entries(dc).map(async ([k, id]) => [k, await prisma.deliveryRequest.findUnique({
+    where: { id }, select: { status: true, paymentStatus: true, disputeResolvedAt: true, disputeResolution: true },
+  })])));
+  const refundedOk = (r: any) => r?.status === 'cancelled' && r?.paymentStatus === 'refunded' && !!r?.disputeResolvedAt;
+  const escalatedOk = (r: any) => r?.status === 'disputed' && r?.paymentStatus === 'authorised' && !r?.disputeResolvedAt && String(r?.disputeResolution).startsWith('escalated');
+  check(`no code ${over} days after an automatic dispute → sender refunded`, refundedOk(ds.autoDue), ds.autoDue);
+  check('automatic dispute still inside the wait → untouched', ds.autoRecent?.status === 'disputed' && !ds.autoRecent?.disputeResolution, ds.autoRecent);
+  check('reported problem up to CHF 50 → refunded after the wait', refundedOk(ds.reportedSmall), ds.reportedSmall);
+  check('reported problem above CHF 50 → handed to support, money still held', escalatedOk(ds.reportedLarge), ds.reportedLarge);
+  check('a sender\'s first two automatic refunds go through', refundedOk(ds.repeat1) && refundedOk(ds.repeat2), [ds.repeat1, ds.repeat2]);
+  check('…the third goes to support instead', escalatedOk(ds.repeat3), ds.repeat3);
+  const mineD = new Set(Object.values(dc));
+  check('a second sweep neither refunds nor re-escalates', ![...sweep2.autoRefunded, ...sweep2.escalated].some((id) => mineD.has(id)), sweep2);
+  check('first sweep reported its work', sweep1.autoRefunded.includes(dc.autoDue) && sweep1.escalated.includes(dc.reportedLarge), sweep1);
 
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exitCode = fail ? 1 : 0;

@@ -5,7 +5,7 @@ import { z } from 'zod';
  * date they were last changed (keep in step with LEGAL_LAST_UPDATED in the
  * app's legal/content.ts). Stored with the account as proof of consent.
  */
-export const TERMS_VERSION = '2026-07-04';
+export const TERMS_VERSION = '2026-11-29';
 
 export const registerSchema = z.object({
   email: z.string().email(),

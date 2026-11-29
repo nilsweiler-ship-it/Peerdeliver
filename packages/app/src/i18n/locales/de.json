@@ -547,16 +547,18 @@
   "dispute": {
     "report": "Problem melden",
     "title": "Problem melden",
-    "intro": "Sag uns, was schiefgelaufen ist — das Paket ist nicht angekommen, kam beschädigt an, oder die Übergabe klappt nicht. Der Shlep-Support schaut es sich an und meldet sich.",
-    "moneyHeld": "Solange wir das klären, bleibt die Zahlung zurückgehalten: Die fahrende Person wird nicht ausbezahlt und nichts wird erstattet, bis es gelöst ist.",
+    "intro": "Sag uns, was schiefgelaufen ist: das Paket ist nicht angekommen, kam beschädigt an, oder die Übergabe klappt nicht.",
+    "moneyHeld": "Die Zahlung bleibt 3 Tage zurückgehalten. Danach bekommt die sendende Person bis CHF 50 den Betrag automatisch zurück; bei höheren Beträgen entscheidet Shlep.",
     "whatHappened": "Was ist passiert?",
     "placeholder": "z. B. Das Paket hätte gestern ankommen sollen und die fahrende Person antwortet nicht.",
     "submit": "Meldung senden",
     "sentTitle": "Danke — wir kümmern uns",
-    "sentBody": "Der Shlep-Support meldet sich bei dir. Die Zahlung bleibt bis zur Klärung zurückgehalten.",
+    "sentBody": "Die Zahlung bleibt 3 Tage zurückgehalten. Bis CHF 50 wird der Betrag danach automatisch an die sendende Person erstattet; bei höheren Beträgen entscheidet Shlep.",
+    "unconfirmedTitle": "Noch nicht bestätigt",
+    "unconfirmedBody": "Das Paket wurde abgeholt, aber die Übergabe noch nicht mit dem Code bestätigt. Sobald der Code eingegeben wird, ist die Lieferung abgeschlossen. Ohne Code wird der Betrag nach 3 Tagen erstattet.",
     "underReviewTitle": "Wird geklärt",
-    "underReviewBody": "Zu dieser Lieferung wurde ein Problem gemeldet. Der Shlep-Support meldet sich; die Zahlung bleibt bis zur Klärung zurückgehalten.",
-    "underReviewDriver": "Es wurde ein Problem gemeldet. Wenn du das Paket übergibst, schliesst der Code der empfangenden Person die Lieferung trotzdem ab."
+    "underReviewBody": "Zu dieser Lieferung wurde ein Problem gemeldet. Die Zahlung bleibt 3 Tage zurückgehalten; bis CHF 50 wird der Betrag danach automatisch erstattet, bei höheren Beträgen entscheidet Shlep.",
+    "underReviewDriver": "Gib den Code der empfangenden Person ein, sobald du das Paket übergeben hast. Ohne Code wird der Betrag nach 3 Tagen an die sendende Person erstattet."
   },
   "rating": {
     "rateDriver": "Fahrende Person bewerten",

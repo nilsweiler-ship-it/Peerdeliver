@@ -547,16 +547,18 @@
   "dispute": {
     "report": "Segnala un problema",
     "title": "Segnala un problema",
-    "intro": "Dicci cosa è andato storto — il pacco non è arrivato, è arrivato danneggiato o la consegna non è possibile. Il supporto Shlep verificherà e ti contatterà.",
-    "moneyHeld": "Nel frattempo il pagamento resta sospeso: chi consegna non viene pagato e nulla viene rimborsato finché non è risolto.",
+    "intro": "Dicci cosa è andato storto: il pacco non è arrivato, è arrivato danneggiato, oppure la consegna non funziona.",
+    "moneyHeld": "Il pagamento resta sospeso per 3 giorni. Poi, fino a CHF 50 vengono rimborsati automaticamente al mittente; per importi maggiori decide Shlep.",
     "whatHappened": "Cosa è successo?",
     "placeholder": "ad es. Il pacco doveva arrivare ieri e chi consegna non risponde.",
     "submit": "Invia segnalazione",
     "sentTitle": "Grazie — ce ne occupiamo",
-    "sentBody": "Il supporto Shlep ti contatterà. Il pagamento resta sospeso fino alla risoluzione.",
+    "sentBody": "Il pagamento resta sospeso per 3 giorni. Poi, fino a CHF 50 vengono rimborsati automaticamente al mittente; per importi maggiori decide Shlep.",
+    "unconfirmedTitle": "Non ancora confermata",
+    "unconfirmedBody": "Il pacco è stato ritirato, ma la consegna non è ancora stata confermata con il codice. Appena il codice viene inserito, la consegna è conclusa. Senza codice, l’importo viene rimborsato dopo 3 giorni.",
     "underReviewTitle": "In verifica",
-    "underReviewBody": "È stato segnalato un problema per questa consegna. Il supporto Shlep ti contatterà; il pagamento resta sospeso fino alla risoluzione.",
-    "underReviewDriver": "È stato segnalato un problema. Se consegni il pacco, il codice del destinatario completa comunque la consegna."
+    "underReviewBody": "È stato segnalato un problema per questa consegna. Il pagamento resta sospeso per 3 giorni; poi fino a CHF 50 vengono rimborsati automaticamente, per importi maggiori decide Shlep.",
+    "underReviewDriver": "Inserisci il codice del destinatario appena hai consegnato il pacco. Senza codice, l’importo viene rimborsato al mittente dopo 3 giorni."
   },
   "rating": {
     "rateDriver": "Valuta chi ha consegnato",

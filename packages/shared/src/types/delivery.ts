@@ -79,6 +79,8 @@ export interface DeliveryRequest {
   cancelReason?: string;
   /** Set when someone reported a problem; open while disputeResolvedAt is unset. */
   disputeOpenedAt?: string | null;
+  /** Who reported it; null when it was opened automatically (parcel not confirmed in time). */
+  disputeOpenedById?: string | null;
   disputeReason?: string | null;
   disputeResolvedAt?: string | null;
   disputeResolution?: string | null;
