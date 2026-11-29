@@ -25,6 +25,8 @@ export interface ExpiryResult {
   expired: string[];
   noShows: string[];
   stuck: string[];
+  autoRefunded: string[];
+  escalated: string[];
 }
 
 /**
@@ -124,18 +126,31 @@ export async function expireStale(): Promise<ExpiryResult> {
   for (const row of stuck) {
     emailService.sendInternal({
       subject: 'Dispute opened automatically: parcel not delivered',
-      lines: { delivery: row.id, sender: row.senderId, driver: row.driverId ?? '—', next: 'npm run dispute -- show ' + row.id },
+      lines: {
+        delivery: row.id, sender: row.senderId, driver: row.driverId ?? '—',
+        next: `No action needed: refunded automatically after ${AUTO_RESOLVE_DAYS} days unless the code is entered.`,
+      },
     });
     pushService.sendToUser(row.senderId, {
-      title: 'Wir kümmern uns darum',
-      body: 'Deine Sendung ist noch nicht angekommen. Unser Support meldet sich bei dir; dein Geld bleibt bis dahin zurückgehalten.',
+      title: 'Sendung noch nicht bestätigt',
+      body: `Deine Sendung ist noch nicht als zugestellt bestätigt. Ohne Code bekommst du den Betrag in ${AUTO_RESOLVE_DAYS} Tagen automatisch zurück.`,
       data: { type: 'dispute_opened', deliveryId: row.id },
     });
+    await askForTheCode(row.id);
   }
 
-  const result = { expired: expired.map((r) => r.id), noShows: noShows.map((r) => r.id), stuck: stuck.map((r) => r.id) };
-  if (expired.length || noShows.length || stuck.length) {
-    console.log(`[expiry] expired ${expired.length}, no-shows ${noShows.length}, stuck → disputed ${stuck.length}`);
+  // 4. Disputes that have waited long enough are settled by rule.
+  const settled = await autoResolveDisputes();
+
+  const result = {
+    expired: expired.map((r) => r.id), noShows: noShows.map((r) => r.id), stuck: stuck.map((r) => r.id),
+    autoRefunded: settled.refunded, escalated: settled.escalated,
+  };
+  if (expired.length || noShows.length || stuck.length || settled.refunded.length || settled.escalated.length) {
+    console.log(
+      `[expiry] expired ${expired.length}, no-shows ${noShows.length}, stuck → disputed ${stuck.length}, ` +
+        `disputes auto-refunded ${settled.refunded.length}, escalated ${settled.escalated.length}`,
+    );
   }
   return result;
 }
@@ -149,6 +164,143 @@ export function startExpiryJob(minutes = 10): NodeJS.Timeout {
 }
 
 // ── Disputes ──────────────────────────────────────────────────────────────
+
+/*
+ * Settling disputes by rule.
+ *
+ * Shlep cannot have a person look at every case, and the delivery code is
+ * already the proof the whole product rests on: no code, no payout. So:
+ *
+ *  - Parcel collected, never confirmed (the automatic dispute): the code can
+ *    still be entered at any time and settles it as delivered (verifyDelivery).
+ *    After AUTO_RESOLVE_DAYS without it, the sender is refunded and the driver
+ *    is not paid.
+ *  - A problem someone reported: after AUTO_RESOLVE_DAYS, amounts up to
+ *    AUTO_REFUND_MAX_CHF are refunded to the sender. Larger ones go to support.
+ *  - A sender who has already had REPEAT_LIMIT automatic refunds in the last
+ *    REPEAT_WINDOW_DAYS goes to support instead: refunds-by-rule are easy to
+ *    farm, and the second or third one is where to look.
+ *
+ * Escalated cases stay open (disputeResolvedAt null) with disputeResolution
+ * set to 'escalated: …', which keeps them out of this sweep; support settles
+ * them with scripts/dispute.ts, which overwrites the note.
+ */
+export const AUTO_RESOLVE_DAYS = 3;
+export const AUTO_REFUND_MAX_CHF = 50;
+const REPEAT_LIMIT = 2;
+const REPEAT_WINDOW_DAYS = 90;
+const AUTO_REFUND_NOTE = 'refund: automatic';
+
+/** Ask whoever can still close an unconfirmed delivery to enter the code. */
+async function askForTheCode(deliveryId: string) {
+  const d = await prisma.deliveryRequest.findUnique({
+    where: { id: deliveryId },
+    select: { driverId: true, recipientId: true },
+  });
+  if (!d) return;
+  const body = `Wurde das Paket übergeben? Dann gib den Code der empfangenden Person in der App ein. Ohne Code wird der Betrag in ${AUTO_RESOLVE_DAYS} Tagen erstattet.`;
+  if (d.driverId) {
+    pushService.sendToUser(d.driverId, { title: 'Code noch nicht eingegeben', body, data: { type: 'dispute_opened', deliveryId } });
+  }
+  if (d.recipientId) {
+    pushService.sendToUser(d.recipientId, {
+      title: 'Paket erhalten?',
+      body: 'Falls du das Paket schon hast: Zeig der fahrenden Person deinen Code, damit die Lieferung abgeschlossen wird.',
+      data: { type: 'dispute_opened', deliveryId },
+    });
+  }
+}
+
+interface OpenCase {
+  id: string;
+  status: string;
+  senderId: string;
+  budgetCHF: number;
+  disputeOpenedById: string | null;
+  disputeReason: string | null;
+}
+
+/** Why a case must go to a person, or null if the rules may settle it. */
+async function needsAPerson(c: OpenCase): Promise<string | null> {
+  if (c.disputeOpenedById && c.budgetCHF > AUTO_REFUND_MAX_CHF) {
+    return `reported problem above CHF ${AUTO_REFUND_MAX_CHF}`;
+  }
+  const since = new Date(Date.now() - REPEAT_WINDOW_DAYS * 86_400_000);
+  const earlier = await prisma.deliveryRequest.count({
+    where: {
+      senderId: c.senderId,
+      id: { not: c.id },
+      disputeResolvedAt: { gte: since },
+      disputeResolution: { startsWith: AUTO_REFUND_NOTE },
+    },
+  });
+  if (earlier >= REPEAT_LIMIT) return `sender already had ${earlier} automatic refunds in ${REPEAT_WINDOW_DAYS} days`;
+  return null;
+}
+
+export async function autoResolveDisputes(): Promise<{ refunded: string[]; escalated: string[] }> {
+  const due = await prisma.$queryRawUnsafe<OpenCase[]>(
+    `SELECT id, status::text AS status, "senderId", "budgetCHF", "disputeOpenedById", "disputeReason"
+       FROM delivery_requests
+      WHERE "disputeOpenedAt" IS NOT NULL AND "disputeResolvedAt" IS NULL AND "disputeResolution" IS NULL
+        AND "disputeOpenedAt" < NOW() - INTERVAL '${AUTO_RESOLVE_DAYS} days'
+        AND status IN ('disputed'::"DeliveryStatus", 'delivered'::"DeliveryStatus")
+      ORDER BY "disputeOpenedAt"
+      LIMIT 50`,
+  );
+  const refunded: string[] = [];
+  const escalated: string[] = [];
+
+  for (const c of due) {
+    try {
+      const why = await needsAPerson(c);
+      if (why) {
+        // Claim it, so the next sweep (or another instance) leaves it alone.
+        const { count } = await prisma.deliveryRequest.updateMany({
+          where: { id: c.id, disputeResolvedAt: null, disputeResolution: null },
+          data: { disputeResolution: `escalated: ${why}` },
+        });
+        if (count === 0) continue;
+        escalated.push(c.id);
+        emailService.sendInternal({
+          subject: `Dispute needs a decision: ${why}`,
+          lines: {
+            delivery: c.id, status: c.status, amountCHF: c.budgetCHF, reason: c.disputeReason ?? '—',
+            look: `npx tsx scripts/dispute.ts show ${c.id}`,
+            refund: `npx tsx scripts/dispute.ts refund ${c.id} "note" --run`,
+            payDriver: `npx tsx scripts/dispute.ts deliver ${c.id} "note" --run`,
+          },
+        });
+        continue;
+      }
+      const note = c.disputeOpenedById
+        ? `automatic after ${AUTO_RESOLVE_DAYS} days (reported problem, up to CHF ${AUTO_REFUND_MAX_CHF})`
+        : `automatic: no delivery code within ${AUTO_RESOLVE_DAYS} days`;
+      await resolveDispute(c.id, 'refund', note);
+      refunded.push(c.id);
+      const d = await prisma.deliveryRequest.findUnique({ where: { id: c.id }, select: { driverId: true } });
+      pushService.sendToUser(c.senderId, {
+        title: 'Betrag erstattet',
+        body: 'Die Lieferung wurde nicht bestätigt. Du bekommst den vollen Betrag zurück.',
+        data: { type: 'dispute_resolved', deliveryId: c.id },
+      });
+      if (d?.driverId) {
+        pushService.sendToUser(d.driverId, {
+          title: 'Lieferung erstattet',
+          body: c.disputeOpenedById
+            ? 'Zu dieser Lieferung wurde ein Problem gemeldet; der Betrag ging an die sendende Person zurück.'
+            : 'Ohne Code der empfangenden Person wurde der Betrag an die sendende Person zurückerstattet.',
+          data: { type: 'dispute_resolved', deliveryId: c.id },
+        });
+      }
+    } catch (err) {
+      // Someone settled it in the meantime, or the refund failed: the
+      // interrupted-refund sweep at the top of expireStale retries refunds.
+      console.error(`[disputes] ${c.id}: ${(err as Error).message}`);
+    }
+  }
+  return { refunded, escalated };
+}
 
 /** How long after delivery a problem can still be reported. */
 const DISPUTE_WINDOW_DAYS = 14;
@@ -236,11 +388,16 @@ export async function openDispute(deliveryId: string, viewer: Viewer, reason: st
     );
   }
 
+  // Only cases the rules can't settle need a person; autoResolveDisputes
+  // sends those to support when their time is up. This is for the record.
   emailService.sendInternal({
     subject: `Dispute opened by the ${role}`,
     lines: {
       delivery: deliveryId, status: d.status, reportedBy: `${role} (${viewer.userId})`,
-      amountCHF: d.budgetCHF, reason: text, next: `npm run dispute -- show ${deliveryId}`,
+      amountCHF: d.budgetCHF, reason: text,
+      next: d.budgetCHF > AUTO_REFUND_MAX_CHF
+        ? `Above CHF ${AUTO_REFUND_MAX_CHF}: you will be asked to decide in ${AUTO_RESOLVE_DAYS} days.`
+        : `Refunded to the sender automatically in ${AUTO_RESOLVE_DAYS} days.`,
     },
   });
   if (d.driverId) {
@@ -249,7 +406,7 @@ export async function openDispute(deliveryId: string, viewer: Viewer, reason: st
         data: {
           deliveryRequestId: deliveryId,
           senderId: viewer.userId,
-          content: `A problem was reported (${role}): ${text}\nShlep support will get in touch.`,
+          content: `A problem was reported (${role}): ${text}\nThe payment is held for ${AUTO_RESOLVE_DAYS} days; then up to CHF ${AUTO_REFUND_MAX_CHF} is refunded to the sender, and larger amounts are decided by Shlep.`,
         },
       })
       .catch(() => {});
@@ -258,7 +415,7 @@ export async function openDispute(deliveryId: string, viewer: Viewer, reason: st
     if (other && other !== viewer.userId) {
       pushService.sendToUser(other, {
         title: 'Problem gemeldet',
-        body: 'Zu einer Lieferung wurde ein Problem gemeldet. Unser Support meldet sich.',
+        body: `Zu einer Lieferung wurde ein Problem gemeldet. Die Zahlung bleibt ${AUTO_RESOLVE_DAYS} Tage zurückgehalten.`,
         data: { type: 'dispute_opened', deliveryId },
       });
     }

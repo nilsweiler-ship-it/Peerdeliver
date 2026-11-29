@@ -20,7 +20,7 @@ const DELIVERY_COLS = `
   dr."deliveryWindowStart", dr."deliveryWindowEnd",
   dr.status, dr."offeredRouteId", dr."pickupCode", dr."deliveryCode",
   dr."co2SavedKg", dr."cancelledBy", dr."cancelReason",
-  dr."disputeOpenedAt", dr."disputeReason", dr."disputeResolvedAt", dr."disputeResolution", dr."deliveredAt",
+  dr."disputeOpenedAt", dr."disputeOpenedById", dr."disputeReason", dr."disputeResolvedAt", dr."disputeResolution", dr."deliveredAt",
   dr."twintRef", dr."twintPhone", dr."paymentStatus", dr."driverPayoutCHF",
   dr."stripePaymentIntentId", dr."stripeTransferId", dr."refundedCHF", dr."refundedAt",
   dr."createdAt", dr."updatedAt"

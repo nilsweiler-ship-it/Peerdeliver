@@ -547,16 +547,18 @@
   "dispute": {
     "report": "Report a problem",
     "title": "Report a problem",
-    "intro": "Tell us what went wrong — the parcel hasn't arrived, it arrived damaged, or the handover can't happen. Shlep support will look at it and get in touch.",
-    "moneyHeld": "While we look into it, the payment is held: the driver isn't paid out and nothing is refunded until it's resolved.",
+    "intro": "Tell us what went wrong: the parcel didn't arrive, arrived damaged, or the handover isn't working.",
+    "moneyHeld": "The payment is held for 3 days. After that, amounts up to CHF 50 go back to the sender automatically; Shlep decides on larger amounts.",
     "whatHappened": "What happened?",
     "placeholder": "e.g. The parcel was due yesterday and the driver isn't answering.",
     "submit": "Send report",
     "sentTitle": "Thanks — we're on it",
-    "sentBody": "Shlep support will get in touch. The payment stays held until it's resolved.",
+    "sentBody": "The payment is held for 3 days. After that, up to CHF 50 is refunded to the sender automatically; Shlep decides on larger amounts.",
+    "unconfirmedTitle": "Not confirmed yet",
+    "unconfirmedBody": "The parcel was collected, but the handover has not been confirmed with the code. As soon as the code is entered, the delivery is complete. Without the code, the amount is refunded after 3 days.",
     "underReviewTitle": "Being looked into",
-    "underReviewBody": "A problem was reported for this delivery. Shlep support will get in touch; the payment is held until it's resolved.",
-    "underReviewDriver": "A problem was reported. If you hand the parcel over, the recipient's code still completes the delivery."
+    "underReviewBody": "A problem was reported for this delivery. The payment is held for 3 days; then up to CHF 50 is refunded automatically, and Shlep decides on larger amounts.",
+    "underReviewDriver": "Enter the recipient's code as soon as you've handed over the parcel. Without it, the amount is refunded to the sender after 3 days."
   },
   "rating": {
     "rateDriver": "Rate your driver",

@@ -26,12 +26,13 @@ async function list() {
   const rows = await prisma.deliveryRequest.findMany({
     where: { disputeOpenedAt: { not: null }, disputeResolvedAt: null },
     orderBy: { disputeOpenedAt: 'asc' },
-    select: { id: true, status: true, paymentStatus: true, budgetCHF: true, disputeOpenedAt: true, disputeReason: true },
+    select: { id: true, status: true, paymentStatus: true, budgetCHF: true, disputeOpenedAt: true, disputeReason: true, disputeResolution: true },
   });
   if (!rows.length) return console.log('No open disputes.');
   for (const r of rows) {
     console.log(`${r.id}  ${r.status}/${r.paymentStatus}  CHF ${r.budgetCHF}  opened ${r.disputeOpenedAt?.toISOString()}`);
     console.log(`   ${r.disputeReason}`);
+    if (r.disputeResolution) console.log(`   → ${r.disputeResolution}`);
   }
 }
 

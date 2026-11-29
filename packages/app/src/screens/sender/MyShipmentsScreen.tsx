@@ -49,6 +49,9 @@ function AfterHandover({ delivery, onReport, onRate }: {
 }) {
   const { t } = useTranslation();
   const disputeOpen = delivery.status === 'disputed' || (!!delivery.disputeOpenedAt && !delivery.disputeResolvedAt);
+  // Opened by a person ("damaged", "never arrived") or automatically because
+  // the handover was never confirmed with the code. The rules differ.
+  const reported = !!delivery.disputeOpenedById;
   // One report per delivery, and for a delivered parcel within 14 days —
   // the same rules the server applies, so the button never leads to a "no".
   const deliveredDaysAgo = delivery.deliveredAt ? (Date.now() - Date.parse(delivery.deliveredAt)) / 86_400_000 : 0;
@@ -65,9 +68,11 @@ function AfterHandover({ delivery, onReport, onRate }: {
         <View style={styles.afterReview}>
           <View style={styles.findHead}>
             <Feather name="life-buoy" size={14} color={colors.signalText} />
-            <Text style={styles.waitTitle}>{t('dispute.underReviewTitle')}</Text>
+            <Text style={styles.waitTitle}>
+              {reported ? t('dispute.underReviewTitle') : t('dispute.unconfirmedTitle')}
+            </Text>
           </View>
-          <Text style={styles.waitHint}>{t('dispute.underReviewBody')}</Text>
+          <Text style={styles.waitHint}>{reported ? t('dispute.underReviewBody') : t('dispute.unconfirmedBody')}</Text>
         </View>
       )}
       {canRate && <Button title={t('rating.rateDriver')} onPress={onRate} style={styles.afterButton} />}

@@ -547,16 +547,18 @@
   "dispute": {
     "report": "Signaler un problème",
     "title": "Signaler un problème",
-    "intro": "Dites-nous ce qui ne va pas — le colis n’est pas arrivé, il est arrivé endommagé ou la remise est impossible. Le support Shlep examinera la situation et vous contactera.",
-    "moneyHeld": "Pendant ce temps, le paiement est retenu : le chauffeur n’est pas payé et rien n’est remboursé jusqu’à la résolution.",
+    "intro": "Dites-nous ce qui s'est passé : le colis n'est pas arrivé, est arrivé endommagé, ou la remise ne fonctionne pas.",
+    "moneyHeld": "Le paiement est retenu pendant 3 jours. Ensuite, jusqu'à CHF 50 sont remboursés automatiquement à l'expéditeur ; au-delà, Shlep décide.",
     "whatHappened": "Que s’est-il passé ?",
     "placeholder": "p. ex. Le colis devait arriver hier et le chauffeur ne répond pas.",
     "submit": "Envoyer",
     "sentTitle": "Merci — nous nous en occupons",
-    "sentBody": "Le support Shlep vous contactera. Le paiement reste retenu jusqu’à la résolution.",
+    "sentBody": "Le paiement est retenu pendant 3 jours. Ensuite, jusqu'à CHF 50 sont remboursés automatiquement à l'expéditeur ; au-delà, Shlep décide.",
+    "unconfirmedTitle": "Pas encore confirmée",
+    "unconfirmedBody": "Le colis a été récupéré, mais la remise n'a pas encore été confirmée avec le code. Dès que le code est saisi, la livraison est terminée. Sans code, le montant est remboursé après 3 jours.",
     "underReviewTitle": "En cours d’examen",
-    "underReviewBody": "Un problème a été signalé pour cette livraison. Le support Shlep vous contactera ; le paiement est retenu jusqu’à la résolution.",
-    "underReviewDriver": "Un problème a été signalé. Si vous remettez le colis, le code du destinataire termine quand même la livraison."
+    "underReviewBody": "Un problème a été signalé pour cette livraison. Le paiement est retenu pendant 3 jours ; ensuite, jusqu'à CHF 50 sont remboursés automatiquement, au-delà Shlep décide.",
+    "underReviewDriver": "Saisissez le code du destinataire dès que vous avez remis le colis. Sans code, le montant est remboursé à l'expéditeur après 3 jours."
   },
   "rating": {
     "rateDriver": "Évaluer le chauffeur",
