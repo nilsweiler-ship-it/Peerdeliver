@@ -141,6 +141,12 @@
     "searchFailed": "Search failed",
     "unpaidTitle": "Payment not completed",
     "unpaidHint": "This delivery was not paid, so drivers cannot see it. Delete it and create it again to try once more. Nothing was charged.",
+    "cancelPaid": "Cancel delivery",
+    "cancelPaidConfirmTitle": "Cancel this delivery?",
+    "cancelPaidConfirmBody": "You get the full amount back. With TWINT the refund usually takes a few days.",
+    "cancelPaidConfirmBodyDriver": "The driver will be told. You get the full amount back; with TWINT the refund usually takes a few days.",
+    "cancelPaidDoneTitle": "Delivery cancelled",
+    "cancelPaidDoneBody": "Your refund is on its way.",
     "deleteUnpaid": "Delete delivery",
     "deleteUnpaidConfirmTitle": "Delete this delivery?",
     "deleteUnpaidConfirmBody": "It will disappear from your list. This cannot be undone."

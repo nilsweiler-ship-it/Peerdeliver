@@ -141,6 +141,12 @@
     "searchFailed": "Ricerca non riuscita",
     "unpaidTitle": "Pagamento non completato",
     "unpaidHint": "Questa consegna non è stata pagata, quindi i conducenti non la vedono. Eliminala e creala di nuovo per riprovare. Non è stato addebitato nulla.",
+    "cancelPaid": "Annulla consegna",
+    "cancelPaidConfirmTitle": "Annullare questa consegna?",
+    "cancelPaidConfirmBody": "Ricevi indietro l'intero importo. Con TWINT il rimborso richiede di solito pochi giorni.",
+    "cancelPaidConfirmBodyDriver": "Il conducente verrà informato. Ricevi indietro l'intero importo; con TWINT il rimborso richiede di solito pochi giorni.",
+    "cancelPaidDoneTitle": "Consegna annullata",
+    "cancelPaidDoneBody": "Il rimborso è in arrivo.",
     "deleteUnpaid": "Elimina consegna",
     "deleteUnpaidConfirmTitle": "Eliminare questa consegna?",
     "deleteUnpaidConfirmBody": "Scomparirà dal tuo elenco. Non si può annullare."
