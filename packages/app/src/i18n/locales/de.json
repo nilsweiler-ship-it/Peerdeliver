@@ -141,6 +141,12 @@
     "searchFailed": "Suche fehlgeschlagen",
     "unpaidTitle": "Zahlung nicht abgeschlossen",
     "unpaidHint": "Diese Lieferung wurde nicht bezahlt und ist für Fahrende nicht sichtbar. Lösche sie und erstelle sie neu, um es noch einmal zu versuchen. Es wurde nichts belastet.",
+    "cancelPaid": "Lieferung stornieren",
+    "cancelPaidConfirmTitle": "Lieferung stornieren?",
+    "cancelPaidConfirmBody": "Du bekommst den vollen Betrag zurück. Bei TWINT dauert die Rückzahlung meist wenige Tage.",
+    "cancelPaidConfirmBodyDriver": "Die fahrende Person wird informiert. Du bekommst den vollen Betrag zurück; bei TWINT dauert die Rückzahlung meist wenige Tage.",
+    "cancelPaidDoneTitle": "Lieferung storniert",
+    "cancelPaidDoneBody": "Die Rückzahlung ist unterwegs.",
     "deleteUnpaid": "Lieferung löschen",
     "deleteUnpaidConfirmTitle": "Lieferung löschen?",
     "deleteUnpaidConfirmBody": "Die Lieferung verschwindet aus deiner Liste. Das lässt sich nicht rückgängig machen."

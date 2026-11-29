@@ -141,6 +141,12 @@
     "searchFailed": "Échec de la recherche",
     "unpaidTitle": "Paiement non abouti",
     "unpaidHint": "Cette livraison n'a pas été payée, les chauffeurs ne la voient donc pas. Supprimez-la et créez-la à nouveau pour réessayer. Rien n'a été débité.",
+    "cancelPaid": "Annuler la livraison",
+    "cancelPaidConfirmTitle": "Annuler cette livraison ?",
+    "cancelPaidConfirmBody": "Vous êtes remboursé du montant total. Avec TWINT, le remboursement prend en général quelques jours.",
+    "cancelPaidConfirmBodyDriver": "Le chauffeur sera informé. Vous êtes remboursé du montant total ; avec TWINT, le remboursement prend en général quelques jours.",
+    "cancelPaidDoneTitle": "Livraison annulée",
+    "cancelPaidDoneBody": "Votre remboursement est en cours.",
     "deleteUnpaid": "Supprimer la livraison",
     "deleteUnpaidConfirmTitle": "Supprimer cette livraison ?",
     "deleteUnpaidConfirmBody": "Elle disparaîtra de votre liste. Cette action est irréversible."

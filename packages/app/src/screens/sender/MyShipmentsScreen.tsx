@@ -9,7 +9,7 @@ import {
   useConfirmDelivery,
   useRejectDriver,
   useDriverInfo,
-  useWithdrawOffer, useDiscardDelivery,
+  useWithdrawOffer, useDiscardDelivery, useUpdateDeliveryStatus,
   useMyRating,
 } from '../../queries/delivery';
 import { DeliveryCard } from '../../components/delivery/DeliveryCard';
@@ -23,6 +23,9 @@ import { SOCKET_EVENTS } from '@peerdeliver/shared';
 
 type FilterTab = 'active' | 'completed' | 'all';
 
+// Before pickup the sender can still call it off and get the money back. The
+// server enforces the same list (CANCELLABLE_BEFORE_PICKUP in delivery.ts).
+const CANCELLABLE_PAID: DeliveryStatus[] = ['pending', 'requested', 'offered', 'matched', 'accepted'];
 const ACTIVE_STATUSES: DeliveryStatus[] = ['pending', 'requested', 'offered', 'matched', 'accepted', 'picked_up', 'in_transit', 'disputed'];
 const COMPLETED_STATUSES: DeliveryStatus[] = ['delivered', 'cancelled', 'expired'];
 
@@ -205,6 +208,33 @@ export function MyShipmentsScreen({ navigation }: any) {
   const rejectDriver = useRejectDriver();
   const withdrawOffer = useWithdrawOffer();
   const discardDelivery = useDiscardDelivery();
+  const updateStatus = useUpdateDeliveryStatus();
+
+  // A paid delivery that nobody has picked up yet. The server already allowed
+  // the sender to cancel it with a full refund, but the app had no button for
+  // it, so a sender who changed their mind was stuck.
+  const handleCancelPaid = (id: string, withDriver: boolean) => {
+    Alert.alert(
+      t('sender.cancelPaidConfirmTitle'),
+      withDriver ? t('sender.cancelPaidConfirmBodyDriver') : t('sender.cancelPaidConfirmBody'),
+      [
+        { text: t('common.back'), style: 'cancel' },
+        {
+          text: t('sender.cancelPaid'),
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await updateStatus.mutateAsync({ id, status: 'cancelled', cancelReason: 'sender_cancelled' });
+              setSelectedId(null);
+              Alert.alert(t('sender.cancelPaidDoneTitle'), t('sender.cancelPaidDoneBody'));
+            } catch (err: any) {
+              Alert.alert(t('common.error'), err?.response?.data?.error ?? undefined);
+            }
+          },
+        },
+      ],
+    );
+  };
 
   // Ask first: deleting cannot be undone, and the button sits where a sender
   // might tap it while looking for "pay again".
@@ -511,6 +541,17 @@ export function MyShipmentsScreen({ navigation }: any) {
                 <Text style={styles.codeReminderValue}>{sel.pickupCode}</Text>
                 <Text style={styles.codeReminderHint}>{t('sender.pickupCodeHint')}</Text>
               </View>
+            )}
+
+            {CANCELLABLE_PAID.includes(sel.status) && sel.paymentStatus === 'authorised' && (
+              <Button
+                title={t('sender.cancelPaid')}
+                variant="outline"
+                loading={updateStatus.isPending}
+                onPress={() => handleCancelPaid(sel.id, sel.status === 'matched' || sel.status === 'accepted')}
+                style={styles.withdrawButton}
+                testID="cancel-paid"
+              />
             )}
 
             <AfterHandover
