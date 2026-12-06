@@ -2,6 +2,7 @@ import { randomUUID } from 'crypto';
 import { UserRole } from '@prisma/client';
 import { prisma } from '../config';
 import { AppError } from '../middleware';
+import { TERMS_VERSION } from '@peerdeliver/shared';
 
 export async function getUserById(userId: string) {
   const user = await prisma.user.findUnique({ where: { id: userId } });
@@ -128,4 +129,20 @@ export async function deleteAccount(userId: string) {
   // bookable by people whose money would then be held for nobody.
   await prisma.driverRoute.updateMany({ where: { driverId: userId }, data: { isActive: false } });
   return { deleted: false, anonymised: true };
+}
+
+/**
+ * The driver confirms the payment rule on its own screen: "no delivery code
+ * from the recipient, no payment". Kept apart from the terms on purpose, so
+ * nobody can say the rule was hidden in the small print.
+ */
+export async function acceptCodeRule(userId: string) {
+  await prisma.user.updateMany({ where: { id: userId, codeRuleAcceptedAt: null }, data: { codeRuleAcceptedAt: new Date() } });
+  return getUserById(userId);
+}
+
+/** An existing account accepts the current terms (shown after the terms change). */
+export async function acceptCurrentTerms(userId: string) {
+  await prisma.user.update({ where: { id: userId }, data: { termsAcceptedAt: new Date(), termsVersion: TERMS_VERSION } });
+  return getUserById(userId);
 }

@@ -40,3 +40,42 @@ export async function assertDriverVerified(userId: string): Promise<void> {
     VERIFICATION_REQUIRED,
   );
 }
+
+export const ACCOUNT_SUSPENDED = 'ACCOUNT_SUSPENDED';
+export const CODE_RULE_REQUIRED = 'CODE_RULE_REQUIRED';
+
+/**
+ * A suspended account may still finish what it already started (pick up and
+ * deliver a parcel it holds, see its history), but takes on nothing new: no
+ * new delivery, no new route, no new claim.
+ */
+export async function assertNotSuspended(userId: string): Promise<void> {
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { suspendedAt: true } });
+  if (!user) throw new AppError(404, 'User not found');
+  if (user.suspendedAt) {
+    throw new AppError(
+      403,
+      'Dein Konto ist gesperrt, weil du innert 90 Tagen 3 Streitfälle verloren hast. Du kannst eine Überprüfung durch eine Person verlangen: hello@shlep.ch.',
+      ACCOUNT_SUSPENDED,
+    );
+  }
+}
+
+/**
+ * Taking on a delivery as a driver: verified, not suspended, and the payment
+ * rule ("no delivery code, no payment") confirmed once, on its own, not only
+ * somewhere in the terms. Picking up a parcel already accepted needs only
+ * assertDriverVerified.
+ */
+export async function assertCanTakeDeliveries(userId: string): Promise<void> {
+  await assertDriverVerified(userId);
+  await assertNotSuspended(userId);
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { codeRuleAcceptedAt: true } });
+  if (!user?.codeRuleAcceptedAt) {
+    throw new AppError(
+      403,
+      'Bitte bestätige zuerst die Zahlungsregel: Ohne Code der empfangenden Person gibt es keine Bezahlung.',
+      CODE_RULE_REQUIRED,
+    );
+  }
+}

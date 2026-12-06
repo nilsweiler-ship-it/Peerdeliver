@@ -5,12 +5,15 @@
  *   npm run dispute -- show <id>                     # one case, with its chat
  *   npm run dispute -- deliver <id> "note" --run     # complete it; the driver is paid
  *   npm run dispute -- refund  <id> "note" --run     # refund the sender
+ *   npm run dispute -- suspended                     # list suspended accounts
+ *   npm run dispute -- unsuspend <userId> "note" --run  # lift a suspension after a review
  *
  * A dispute is opened by the sender, the driver or the recipient from the app
  * ("Report a problem"), or automatically when a collected parcel is still not
- * delivered 48 hours after its window. While open, the money stays where it
- * is: a driver is not paid out and a sender is not refunded until someone has
- * looked at the case and run one of the two commands above.
+ * delivered 48 hours after its window. The expiry job settles every dispute
+ * by the code rule after 3 days (lifecycle.ts, autoResolveDisputes), so these
+ * commands are for one situation only: a person asked for a review by a human
+ * (Art. 21 DSG), and the reviewer has looked at the case.
  *
  * Without --run, deliver/refund only say what they would do. Moving money
  * should take more than a typo.
@@ -56,6 +59,18 @@ async function show(deliveryId: string) {
   for (const m of d.messages) console.log(`  ${m.createdAt.toISOString()}  ${m.senderId.slice(0, 8)}  ${m.content}`);
 }
 
+async function listSuspended() {
+  const rows = await prisma.user.findMany({
+    where: { suspendedAt: { not: null } },
+    select: { id: true, email: true, firstName: true, lastName: true, suspendedAt: true, suspendedReason: true },
+    orderBy: { suspendedAt: 'desc' },
+  });
+  if (!rows.length) return console.log('No suspended accounts.');
+  for (const r of rows) {
+    console.log(`${r.id}  ${r.email}  ${r.firstName} ${r.lastName}  since ${r.suspendedAt?.toISOString()}  (${r.suspendedReason})`);
+  }
+}
+
 async function main() {
   if (!cmd) return list();
   if (cmd === 'show' && id) return show(id);
@@ -68,7 +83,29 @@ async function main() {
     console.log(await resolveDispute(id, cmd, note ?? ''));
     return;
   }
-  console.log('Usage: npm run dispute [-- show|deliver|refund <id> ["note"] [--run]]');
+  if (cmd === 'suspended') return listSuspended();
+  if (cmd === 'unsuspend' && id) {
+    if (!run) {
+      console.log(`Dry run: would lift the suspension of ${id} and forgive their lost disputes of the last 90 days.`);
+      console.log('Add --run to do it.');
+      return;
+    }
+    const since = new Date(Date.now() - 90 * 86_400_000);
+    // Forgive the losses that led to it, or the next lost dispute would
+    // suspend the account again at once.
+    const forgiven = await prisma.deliveryRequest.updateMany({
+      where: { disputeLoserId: id, disputeResolvedAt: { gte: since } },
+      data: { disputeLoserId: null },
+    });
+    const user = await prisma.user.update({
+      where: { id },
+      data: { suspendedAt: null, suspendedReason: `lifted after review: ${note ?? '(no note)'}` },
+      select: { id: true, email: true, suspendedReason: true },
+    });
+    console.log({ ...user, forgivenDisputes: forgiven.count });
+    return;
+  }
+  console.log('Usage: npm run dispute [-- show|deliver|refund <id> ["note"] [--run]] | suspended | unsuspend <userId> ["note"] [--run]');
   process.exitCode = 1;
 }
 

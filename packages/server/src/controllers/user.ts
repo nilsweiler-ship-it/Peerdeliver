@@ -75,3 +75,19 @@ export async function unregisterPushToken(req: Request, res: Response, next: Nex
     next(err);
   }
 }
+
+export async function acceptCodeRule(req: Request, res: Response, next: NextFunction) {
+  try {
+    success(res, await userService.acceptCodeRule(req.user!.userId));
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function acceptTerms(req: Request, res: Response, next: NextFunction) {
+  try {
+    success(res, await userService.acceptCurrentTerms(req.user!.userId));
+  } catch (err) {
+    next(err);
+  }
+}

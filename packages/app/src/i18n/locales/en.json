@@ -257,7 +257,8 @@
   },
   "legal": {
     "lastUpdated": "Last updated: {{date}}",
-    "agree": "I have read and accept:"
+    "agree": "I have read and accept:",
+    "agreeAutomated": "I agree that payments and account suspensions are decided automatically by the code rule. I can ask for a review by a person at any time."
   },
   "home": {
     "activeDeliveries": "Active Deliveries",
@@ -548,20 +549,38 @@
     "report": "Report a problem",
     "title": "Report a problem",
     "intro": "Tell us what went wrong: the parcel didn't arrive, arrived damaged, or the handover isn't working.",
-    "moneyHeld": "The payment is held for 3 days. After that, amounts up to CHF 50 go back to the sender automatically; Shlep decides on larger amounts.",
+    "moneyHeld": "The payment is held for 3 days. If the recipient's code has been entered by then, the driver is paid; otherwise the sender gets the full amount back. A report alone doesn't move money.",
     "whatHappened": "What happened?",
     "placeholder": "e.g. The parcel was due yesterday and the driver isn't answering.",
     "submit": "Send report",
     "sentTitle": "Thanks — we're on it",
-    "sentBody": "The payment is held for 3 days. After that, up to CHF 50 is refunded to the sender automatically; Shlep decides on larger amounts.",
+    "sentBody": "The payment is held for 3 days. Then the code decides: entered, the driver is paid; not entered, the sender gets the full amount back.",
     "unconfirmedTitle": "Not confirmed yet",
     "unconfirmedBody": "The parcel was collected, but the handover has not been confirmed with the code. As soon as the code is entered, the delivery is complete. Without the code, the amount is refunded after 3 days.",
     "underReviewTitle": "Being looked into",
-    "underReviewBody": "A problem was reported for this delivery. The payment is held for 3 days; then up to CHF 50 is refunded automatically, and Shlep decides on larger amounts.",
+    "underReviewBody": "A problem was reported for this delivery. The payment is held for 3 days; then the recipient's code decides who gets the money.",
     "underReviewDriver": "Enter the recipient's code as soon as you've handed over the parcel. Without it, the amount is refunded to the sender after 3 days."
   },
   "rating": {
     "rateDriver": "Rate your driver",
     "thanks": "Thanks for rating!"
+  },
+  "codeRule": {
+    "title": "No code, no payment",
+    "body": "You're only paid if the recipient shows you their code at the handover and you enter it. Without the code the sender gets the money back, even if you delivered the parcel. So always ask to see the code.",
+    "confirm": "Understood and confirmed",
+    "senderTitle": "No code, no payment",
+    "senderBody": "The driver is only paid once the recipient shows their code at the handover. Without the code you get the full amount back. Damage or loss is settled between you and the driver. I confirm this rule."
+  },
+  "suspension": {
+    "title": "Account suspended",
+    "body": "You lost 3 disputes within 90 days. New deliveries and routes are blocked; you can finish deliveries already under way. To ask for a review by a person, email hello@shlep.ch."
+  },
+  "termsUpdate": {
+    "title": "Our terms have changed",
+    "intro": "Before you continue, please accept the current terms and privacy policy.",
+    "rule": "New: the recipient's code decides who gets the money. With the code the driver is paid; without it the sender gets the amount back. Anyone who loses 3 disputes within 90 days is suspended automatically.",
+    "accept": "Accept and continue",
+    "logout": "Log out"
   }
 }

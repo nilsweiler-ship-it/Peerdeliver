@@ -257,7 +257,8 @@
   },
   "legal": {
     "lastUpdated": "Zuletzt aktualisiert: {{date}}",
-    "agree": "Ich habe gelesen und akzeptiere:"
+    "agree": "Ich habe gelesen und akzeptiere:",
+    "agreeAutomated": "Ich bin einverstanden, dass Zahlungen und Kontosperren automatisch nach der Code-Regel entschieden werden. Ich kann jederzeit eine Überprüfung durch eine Person verlangen."
   },
   "home": {
     "activeDeliveries": "Aktive Lieferungen",
@@ -548,20 +549,38 @@
     "report": "Problem melden",
     "title": "Problem melden",
     "intro": "Sag uns, was schiefgelaufen ist: das Paket ist nicht angekommen, kam beschädigt an, oder die Übergabe klappt nicht.",
-    "moneyHeld": "Die Zahlung bleibt 3 Tage zurückgehalten. Danach bekommt die sendende Person bis CHF 50 den Betrag automatisch zurück; bei höheren Beträgen entscheidet Shlep.",
+    "moneyHeld": "Die Zahlung bleibt 3 Tage zurückgehalten. Wurde der Code der empfangenden Person bis dann eingegeben, wird die fahrende Person bezahlt; sonst bekommt die sendende Person den vollen Betrag zurück. Eine Meldung allein bewegt kein Geld.",
     "whatHappened": "Was ist passiert?",
     "placeholder": "z. B. Das Paket hätte gestern ankommen sollen und die fahrende Person antwortet nicht.",
     "submit": "Meldung senden",
     "sentTitle": "Danke — wir kümmern uns",
-    "sentBody": "Die Zahlung bleibt 3 Tage zurückgehalten. Bis CHF 50 wird der Betrag danach automatisch an die sendende Person erstattet; bei höheren Beträgen entscheidet Shlep.",
+    "sentBody": "Die Zahlung bleibt 3 Tage zurückgehalten. Danach entscheidet der Code: eingegeben, dann wird die fahrende Person bezahlt; nicht eingegeben, dann bekommt die sendende Person den vollen Betrag zurück.",
     "unconfirmedTitle": "Noch nicht bestätigt",
     "unconfirmedBody": "Das Paket wurde abgeholt, aber die Übergabe noch nicht mit dem Code bestätigt. Sobald der Code eingegeben wird, ist die Lieferung abgeschlossen. Ohne Code wird der Betrag nach 3 Tagen erstattet.",
     "underReviewTitle": "Wird geklärt",
-    "underReviewBody": "Zu dieser Lieferung wurde ein Problem gemeldet. Die Zahlung bleibt 3 Tage zurückgehalten; bis CHF 50 wird der Betrag danach automatisch erstattet, bei höheren Beträgen entscheidet Shlep.",
+    "underReviewBody": "Zu dieser Lieferung wurde ein Problem gemeldet. Die Zahlung bleibt 3 Tage zurückgehalten; dann entscheidet der Code der empfangenden Person, wer das Geld erhält.",
     "underReviewDriver": "Gib den Code der empfangenden Person ein, sobald du das Paket übergeben hast. Ohne Code wird der Betrag nach 3 Tagen an die sendende Person erstattet."
   },
   "rating": {
     "rateDriver": "Fahrende Person bewerten",
     "thanks": "Danke für deine Bewertung!"
+  },
+  "codeRule": {
+    "title": "Ohne Code keine Bezahlung",
+    "body": "Du wirst nur bezahlt, wenn dir die empfangende Person bei der Übergabe ihren Code zeigt und du ihn eingibst. Ohne Code bekommt die sendende Person das Geld zurück, auch wenn du das Paket abgeliefert hast. Lass dir den Code deshalb immer zeigen.",
+    "confirm": "Verstanden und bestätigt",
+    "senderTitle": "Ohne Code keine Bezahlung",
+    "senderBody": "Die fahrende Person wird erst bezahlt, wenn die empfangende Person bei der Übergabe ihren Code zeigt. Ohne Code bekommst du den vollen Betrag zurück. Bei Beschädigung oder Verlust einigt ihr euch untereinander. Ich bestätige diese Regel."
+  },
+  "suspension": {
+    "title": "Konto gesperrt",
+    "body": "Du hast innert 90 Tagen 3 Streitfälle verloren. Neue Lieferungen und Routen sind gesperrt; laufende Lieferungen kannst du abschliessen. Eine Überprüfung durch eine Person kannst du per E-Mail an hello@shlep.ch verlangen."
+  },
+  "termsUpdate": {
+    "title": "Unsere Bedingungen haben sich geändert",
+    "intro": "Bevor du weitermachst, bestätige bitte die aktuellen AGB und die Datenschutzerklärung.",
+    "rule": "Neu: Der Code der empfangenden Person entscheidet, wer das Geld bekommt. Mit Code wird die fahrende Person bezahlt, ohne Code bekommt die sendende Person den Betrag zurück. Wer innert 90 Tagen 3 Streitfälle verliert, wird automatisch gesperrt.",
+    "accept": "Akzeptieren und weiter",
+    "logout": "Abmelden"
   }
 }

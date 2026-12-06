@@ -112,47 +112,58 @@ async function main() {
   check('an interrupted refund is finished by the next run', intr?.paymentStatus === 'refunded', intr);
   check('first pass reported them', result.expired.includes(cases.pendingPast) && result.noShows.includes(cases.acceptedNoShow) && result.stuck.includes(cases.inTransitStuck), result);
 
-  // ── Disputes settled by rule ────────────────────────────────────────────
+  // ── Disputes settled by the code rule ───────────────────────────────────
   /** A paid delivery under dispute since `daysAgo`, opened by `openedBy` (null = automatic). */
-  async function dispute(senderId: string, openedBy: string | null, daysAgo: number, budgetCHF = 20) {
-    const id = await delivery(senderId, driver.id, 'in_transit', 1, budgetCHF);
+  async function dispute(opts: { senderId: string; driverId: string; openedBy: string | null; daysAgo: number; codeEntered?: boolean; budget?: number }) {
+    const id = await delivery(opts.senderId, opts.driverId, 'in_transit', 1, opts.budget ?? 20);
     await prisma.$executeRawUnsafe(
       `UPDATE delivery_requests
-          SET status = 'disputed'::"DeliveryStatus", "disputeOpenedAt" = NOW() - ($2 || ' days')::interval,
+          SET status = $4::"DeliveryStatus", "disputeOpenedAt" = NOW() - ($2 || ' days')::interval,
+              "deliveredAt" = CASE WHEN $4 = 'delivered' THEN NOW() - ($2 || ' days')::interval ELSE NULL END,
               "disputeOpenedById" = $3, "disputeReason" = 'test'
         WHERE id = $1`,
-      id, String(daysAgo), openedBy,
+      id, String(opts.daysAgo), opts.openedBy, opts.codeEntered ? 'delivered' : 'disputed',
     );
     return id;
   }
   const over = AUTO_RESOLVE_DAYS + 1;
   const sender2 = await user('both');
-  const sender3 = await user('both');
+  const driver2 = await user('driver');
+  const driver3 = await user('driver');
   const dc = {
-    autoDue: await dispute(sender.id, null, over),
-    autoRecent: await dispute(sender.id, null, AUTO_RESOLVE_DAYS - 1),
-    reportedSmall: await dispute(sender2.id, sender2.id, over, 20),
-    reportedLarge: await dispute(sender2.id, sender2.id, over, 80),
-    repeat1: await dispute(sender3.id, null, over + 3),
-    repeat2: await dispute(sender3.id, null, over + 2),
-    repeat3: await dispute(sender3.id, null, over + 1),
+    autoDue: await dispute({ senderId: sender.id, driverId: driver.id, openedBy: null, daysAgo: over }),
+    autoRecent: await dispute({ senderId: sender.id, driverId: driver.id, openedBy: null, daysAgo: AUTO_RESOLVE_DAYS - 1 }),
+    reportedNoCode: await dispute({ senderId: sender2.id, driverId: driver2.id, openedBy: sender2.id, daysAgo: over, budget: 80 }),
+    reportedCode: await dispute({ senderId: sender2.id, driverId: driver2.id, openedBy: sender2.id, daysAgo: over, codeEntered: true, budget: 80 }),
+    driverReportedCode: await dispute({ senderId: sender.id, driverId: driver2.id, openedBy: driver2.id, daysAgo: over, codeEntered: true }),
+    lose1: await dispute({ senderId: sender.id, driverId: driver3.id, openedBy: null, daysAgo: over + 3 }),
+    lose2: await dispute({ senderId: sender.id, driverId: driver3.id, openedBy: null, daysAgo: over + 2 }),
+    lose3: await dispute({ senderId: sender.id, driverId: driver3.id, openedBy: null, daysAgo: over + 1 }),
   };
   const sweep1 = await expireStale();
   const sweep2 = await expireStale();
   const ds = Object.fromEntries(await Promise.all(Object.entries(dc).map(async ([k, id]) => [k, await prisma.deliveryRequest.findUnique({
-    where: { id }, select: { status: true, paymentStatus: true, disputeResolvedAt: true, disputeResolution: true },
+    where: { id }, select: { status: true, paymentStatus: true, disputeResolvedAt: true, disputeResolution: true, disputeLoserId: true },
   })])));
   const refundedOk = (r: any) => r?.status === 'cancelled' && r?.paymentStatus === 'refunded' && !!r?.disputeResolvedAt;
-  const escalatedOk = (r: any) => r?.status === 'disputed' && r?.paymentStatus === 'authorised' && !r?.disputeResolvedAt && String(r?.disputeResolution).startsWith('escalated');
-  check(`no code ${over} days after an automatic dispute → sender refunded`, refundedOk(ds.autoDue), ds.autoDue);
-  check('automatic dispute still inside the wait → untouched', ds.autoRecent?.status === 'disputed' && !ds.autoRecent?.disputeResolution, ds.autoRecent);
-  check('reported problem up to CHF 50 → refunded after the wait', refundedOk(ds.reportedSmall), ds.reportedSmall);
-  check('reported problem above CHF 50 → handed to support, money still held', escalatedOk(ds.reportedLarge), ds.reportedLarge);
-  check('a sender\'s first two automatic refunds go through', refundedOk(ds.repeat1) && refundedOk(ds.repeat2), [ds.repeat1, ds.repeat2]);
-  check('…the third goes to support instead', escalatedOk(ds.repeat3), ds.repeat3);
+  const paidOk = (r: any) => r?.status === 'delivered' && r?.paymentStatus !== 'refunded' && !!r?.disputeResolvedAt && String(r?.disputeResolution).startsWith('deliver');
+  check(`no code ${over} days after an automatic dispute → sender refunded, driver lost`, refundedOk(ds.autoDue) && ds.autoDue?.disputeLoserId === driver.id, ds.autoDue);
+  check('automatic dispute still inside the wait → untouched', ds.autoRecent?.status === 'disputed' && !ds.autoRecent?.disputeResolvedAt, ds.autoRecent);
+  check('reported problem, no code, CHF 80 → refunded too (no amount limit)', refundedOk(ds.reportedNoCode) && ds.reportedNoCode?.disputeLoserId === driver2.id, ds.reportedNoCode);
+  check('reported problem, code entered → driver paid, reporter lost', paidOk(ds.reportedCode) && ds.reportedCode?.disputeLoserId === sender2.id, ds.reportedCode);
+  check('driver reported, then entered the code → paid, nobody lost', paidOk(ds.driverReportedCode) && ds.driverReportedCode?.disputeLoserId === null, ds.driverReportedCode);
+  check('no case is left for a person to decide', ![...Object.values(ds)].some((r: any) => String(r?.disputeResolution).startsWith('escalated')), ds);
+  const d2 = await prisma.user.findUnique({ where: { id: driver2.id }, select: { suspendedAt: true } });
+  const d3 = await prisma.user.findUnique({ where: { id: driver3.id }, select: { suspendedAt: true, suspendedReason: true } });
+  check('two lost disputes do not suspend', !d2?.suspendedAt, d2);
+  check('the third lost dispute in 90 days suspends the account', !!d3?.suspendedAt && sweep1.suspended.includes(driver3.id), { d3, s: sweep1.suspended });
   const mineD = new Set(Object.values(dc));
-  check('a second sweep neither refunds nor re-escalates', ![...sweep2.autoRefunded, ...sweep2.escalated].some((id) => mineD.has(id)), sweep2);
-  check('first sweep reported its work', sweep1.autoRefunded.includes(dc.autoDue) && sweep1.escalated.includes(dc.reportedLarge), sweep1);
+  check('a second sweep changes nothing', ![...sweep2.autoRefunded, ...sweep2.autoPaid].some((id) => mineD.has(id)) && !sweep2.suspended.includes(driver3.id), sweep2);
+  const blocked = await user('both');
+  await prisma.user.update({ where: { id: blocked.id }, data: { suspendedAt: new Date() } });
+  const err = await delivery(blocked.id, null, 'pending', -24).then(() => null, (e) => e);
+  check('a suspended account cannot create a delivery', err?.code === 'ACCOUNT_SUSPENDED', err?.message);
+  check('first sweep reported its work', sweep1.autoRefunded.includes(dc.autoDue) && sweep1.autoPaid.includes(dc.reportedCode), sweep1);
 
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exitCode = fail ? 1 : 0;

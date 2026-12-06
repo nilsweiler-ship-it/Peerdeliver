@@ -67,6 +67,7 @@ export function RegisterScreen({ navigation }: any) {
   // pre-ticked box is not consent under GDPR (recital 32) and is poor practice
   // under the Swiss nFADP.
   const [agreed, setAgreed] = useState(false);
+  const [agreedAuto, setAgreedAuto] = useState(false);
 
   const isDriver = role === 'driver' || role === 'both';
 
@@ -101,6 +102,7 @@ export function RegisterScreen({ navigation }: any) {
       language,
       // Sent explicitly; the server stores when and to which version.
       acceptTerms: true as const,
+      acceptAutomatedDecisions: true as const,
       ...(isDriver && licensePlate && { licensePlate }),
       ...(isDriver && carModel && { carModel }),
       ...(isDriver && loadKg !== undefined && { maxLoadKg: loadKg }),
@@ -300,6 +302,23 @@ export function RegisterScreen({ navigation }: any) {
           </Text>
         </View>
 
+        {/* A separate, explicit yes to decisions taken by rule (Art. 21 DSG). */}
+        <View style={styles.termsRow}>
+          <TouchableOpacity
+            style={[styles.checkbox, agreedAuto && styles.checkboxOn]}
+            onPress={() => setAgreedAuto((v) => !v)}
+            activeOpacity={0.7}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: agreedAuto }}
+            aria-checked={agreedAuto}
+            accessibilityLabel={t('legal.agreeAutomated')}
+            testID="agree-automated"
+          >
+            {agreedAuto && <Feather name="check" size={14} color={colors.textInverse} />}
+          </TouchableOpacity>
+          <Text style={styles.termsText}>{t('legal.agreeAutomated')}</Text>
+        </View>
+
         {register.error && (
           <Text style={styles.error}>
             {(register.error as any)?.response?.data?.error || t('common.error')}
@@ -315,7 +334,7 @@ export function RegisterScreen({ navigation }: any) {
           // only want to send a parcel to invent one, or to narrow their role
           // before they know what the app does. The plate is collected when it
           // first matters — publishing a route — and verified there.
-          disabled={!email || !password || !firstName || !lastName || !agreed}
+          disabled={!email || !password || !firstName || !lastName || !agreed || !agreedAuto}
           style={styles.cta}
         />
 

@@ -5,7 +5,7 @@ import { z } from 'zod';
  * date they were last changed (keep in step with LEGAL_LAST_UPDATED in the
  * app's legal/content.ts). Stored with the account as proof of consent.
  */
-export const TERMS_VERSION = '2026-11-29';
+export const TERMS_VERSION = '2026-12-06';
 
 export const registerSchema = z.object({
   email: z.string().email(),
@@ -26,6 +26,17 @@ export const registerSchema = z.object({
   acceptTerms: z.literal(true, {
     errorMap: () => ({ message: 'Bitte akzeptiere die AGB und die Datenschutzerklärung.' }),
   }),
+  // A separate, explicit yes to decisions taken by rule without a person
+  // (payments by the code rule, suspensions): Art. 21 para. 3 lit. b DSG.
+  acceptAutomatedDecisions: z.literal(true, {
+    errorMap: () => ({ message: 'Bitte bestätige, dass Zahlungen und Sperren automatisch nach der Code-Regel entschieden werden.' }),
+  }),
+});
+
+/** An existing account accepts a new version of the terms. */
+export const acceptTermsSchema = z.object({
+  acceptTerms: registerSchema.shape.acceptTerms,
+  acceptAutomatedDecisions: registerSchema.shape.acceptAutomatedDecisions,
 });
 
 /**

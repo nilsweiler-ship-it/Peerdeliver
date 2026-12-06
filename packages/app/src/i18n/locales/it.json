@@ -257,7 +257,8 @@
   },
   "legal": {
     "lastUpdated": "Ultimo aggiornamento: {{date}}",
-    "agree": "Ho letto e accetto:"
+    "agree": "Ho letto e accetto:",
+    "agreeAutomated": "Accetto che pagamenti e sospensioni dell’account siano decisi automaticamente secondo la regola del codice. Posso chiedere in qualsiasi momento una verifica da parte di una persona."
   },
   "home": {
     "activeDeliveries": "Consegne attive",
@@ -548,20 +549,38 @@
     "report": "Segnala un problema",
     "title": "Segnala un problema",
     "intro": "Dicci cosa è andato storto: il pacco non è arrivato, è arrivato danneggiato, oppure la consegna non funziona.",
-    "moneyHeld": "Il pagamento resta sospeso per 3 giorni. Poi, fino a CHF 50 vengono rimborsati automaticamente al mittente; per importi maggiori decide Shlep.",
+    "moneyHeld": "Il pagamento resta sospeso per 3 giorni. Se nel frattempo è stato inserito il codice del destinatario, il conducente viene pagato; altrimenti il mittente riceve indietro l'intero importo. Una segnalazione da sola non sposta denaro.",
     "whatHappened": "Cosa è successo?",
     "placeholder": "ad es. Il pacco doveva arrivare ieri e chi consegna non risponde.",
     "submit": "Invia segnalazione",
     "sentTitle": "Grazie — ce ne occupiamo",
-    "sentBody": "Il pagamento resta sospeso per 3 giorni. Poi, fino a CHF 50 vengono rimborsati automaticamente al mittente; per importi maggiori decide Shlep.",
+    "sentBody": "Il pagamento resta sospeso per 3 giorni. Poi decide il codice: inserito, il conducente viene pagato; non inserito, il mittente riceve indietro l'intero importo.",
     "unconfirmedTitle": "Non ancora confermata",
     "unconfirmedBody": "Il pacco è stato ritirato, ma la consegna non è ancora stata confermata con il codice. Appena il codice viene inserito, la consegna è conclusa. Senza codice, l’importo viene rimborsato dopo 3 giorni.",
     "underReviewTitle": "In verifica",
-    "underReviewBody": "È stato segnalato un problema per questa consegna. Il pagamento resta sospeso per 3 giorni; poi fino a CHF 50 vengono rimborsati automaticamente, per importi maggiori decide Shlep.",
+    "underReviewBody": "È stato segnalato un problema per questa consegna. Il pagamento resta sospeso per 3 giorni; poi il codice del destinatario decide chi riceve il denaro.",
     "underReviewDriver": "Inserisci il codice del destinatario appena hai consegnato il pacco. Senza codice, l’importo viene rimborsato al mittente dopo 3 giorni."
   },
   "rating": {
     "rateDriver": "Valuta chi ha consegnato",
     "thanks": "Grazie per la valutazione!"
+  },
+  "codeRule": {
+    "title": "Niente codice, niente pagamento",
+    "body": "Vieni pagato solo se il destinatario ti mostra il suo codice alla consegna e tu lo inserisci. Senza codice il mittente riceve indietro il denaro, anche se hai consegnato il pacco. Chiedi quindi sempre di vedere il codice.",
+    "confirm": "Capito e confermato",
+    "senderTitle": "Niente codice, niente pagamento",
+    "senderBody": "Il conducente viene pagato solo quando il destinatario mostra il suo codice alla consegna. Senza codice ricevi indietro l'intero importo. In caso di danno o perdita vi accordate tra voi. Confermo questa regola."
+  },
+  "suspension": {
+    "title": "Account sospeso",
+    "body": "Hai perso 3 controversie in 90 giorni. Nuove consegne e nuovi tragitti sono bloccati; puoi completare le consegne in corso. Per chiedere una verifica da parte di una persona, scrivi a hello@shlep.ch."
+  },
+  "termsUpdate": {
+    "title": "Le nostre condizioni sono cambiate",
+    "intro": "Prima di continuare, accetta le condizioni generali e l'informativa sulla privacy attuali.",
+    "rule": "Novità: il codice del destinatario decide chi riceve il denaro. Con il codice il conducente viene pagato; senza codice il mittente riceve indietro l'importo. Chi perde 3 controversie in 90 giorni viene sospeso automaticamente.",
+    "accept": "Accetta e continua",
+    "logout": "Esci"
   }
 }

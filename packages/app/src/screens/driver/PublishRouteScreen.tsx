@@ -18,6 +18,7 @@ import { useCreateRoute } from '../../queries/route';
 import { colors, spacing, typography, borderRadius } from '../../theme';
 import type { PackageSize, RouteType, DayOfWeek, CreateRouteInput } from '@peerdeliver/shared';
 import { showApiError } from '../../utils/apiError';
+import { ensureCodeRule } from '../../utils/codeRule';
 
 const SIZES: { key: PackageSize; label: string }[] = [
   // Translation keys (they showed "Small"/"Medium" in every language).
@@ -84,6 +85,7 @@ export function PublishRouteScreen({ navigation }: any) {
       maxDetourMinutes: parseInt(maxDetour) || 15,
     };
 
+    if (!(await ensureCodeRule(t))) return;
     try {
       await createRoute.mutateAsync(input);
       Alert.alert(t('driver.publishSuccess'));

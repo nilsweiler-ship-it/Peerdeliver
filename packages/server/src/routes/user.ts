@@ -3,7 +3,7 @@ import rateLimit from 'express-rate-limit';
 import * as userController from '../controllers/user';
 import * as verificationController from '../controllers/verification';
 import { authenticate, validate } from '../middleware';
-import { updateProfileSchema } from '@peerdeliver/shared';
+import { updateProfileSchema, acceptTermsSchema } from '@peerdeliver/shared';
 
 const router = Router();
 
@@ -24,6 +24,8 @@ router.use(authenticate);
 router.get('/profile', userController.getProfile);
 router.patch('/profile', validate(updateProfileSchema), userController.updateProfile);
 router.delete('/account', userController.deleteAccount);
+router.post('/code-rule', userController.acceptCodeRule);
+router.post('/terms', validate(acceptTermsSchema), userController.acceptTerms);
 router.post('/verification', verificationController.verify);
 router.post('/verification/phone/start', smsLimiter, verificationController.startPhoneVerification);
 router.post('/verification/phone/check', smsLimiter, verificationController.checkPhoneVerification);
