@@ -43,8 +43,10 @@ export const MIN_BUDGET_CHF = 5;
 export const MAX_BUDGET_CHF = 5000;
 /** No insurance covers a parcel yet; a declared value above this is refused. */
 export const MAX_DECLARED_VALUE_CHF = 10000;
-/** How far ahead a delivery can be booked. */
-const MAX_DAYS_AHEAD = 90;
+/** How far ahead a delivery can be booked. Stripe holds a payout for at
+ *  most 90 days, and money held for longer than 60 days could count as a
+ *  customer deposit (Art. 5 para. 3 lit. c BankV), so 60 it is. */
+export const MAX_DAYS_AHEAD = 60;
 
 // Accept "2026-11-03T09:00:00+01:00" as well as "…Z": partners and the
 // widget send local time with an offset, and rejecting it was a 400 with no

@@ -5,9 +5,27 @@ import { AuthStack } from './AuthStack';
 import { MainTabs } from './MainTabs';
 import { LoadingSpinner } from '../components/ui';
 import { registerForPush } from '../services/pushNotifications';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { TERMS_VERSION } from '@peerdeliver/shared';
+import { TermsUpdateScreen } from '../screens/auth/TermsUpdateScreen';
+import { LegalDocScreen } from '../screens/legal/LegalDocScreen';
+
+const TermsStack = createNativeStackNavigator();
+
+/** The app is closed until the current terms are accepted. */
+function TermsGate() {
+  return (
+    <TermsStack.Navigator screenOptions={{ headerShown: false }}>
+      <TermsStack.Screen name="TermsUpdate" component={TermsUpdateScreen} />
+      <TermsStack.Screen name="LegalDoc" component={LegalDocScreen} options={{ presentation: 'modal' }} />
+    </TermsStack.Navigator>
+  );
+}
 
 export function RootNavigator() {
-  const { isAuthenticated, isLoading, loadTokens } = useAuthStore();
+  const { isAuthenticated, isLoading, loadTokens, user } = useAuthStore();
+  // Terms changed since this account last accepted them (or it never did).
+  const needsTerms = isAuthenticated && !!user && user.termsVersion !== TERMS_VERSION;
 
   useEffect(() => {
     loadTokens();
@@ -27,7 +45,7 @@ export function RootNavigator() {
 
   return (
     <NavigationContainer>
-      {isAuthenticated ? <MainTabs /> : <AuthStack />}
+      {!isAuthenticated ? <AuthStack /> : needsTerms ? <TermsGate /> : <MainTabs />}
     </NavigationContainer>
   );
 }

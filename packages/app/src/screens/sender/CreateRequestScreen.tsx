@@ -73,6 +73,8 @@ export function CreateRequestScreen({ navigation }: any) {
   const createDelivery = useCreateDelivery();
   const { initPaymentSheet, presentPaymentSheet } = useStripe();
   const [step, setStep] = useState(0);
+  // The payment rule, confirmed on its own before paying (not only in the terms).
+  const [codeRuleOk, setCodeRuleOk] = useState(false);
 
   // Step 0: Package details
   const [packageSize, setPackageSize] = useState<PackageSize>('S');
@@ -628,6 +630,24 @@ export function CreateRequestScreen({ navigation }: any) {
               placeholder={t('sender.specialInstructions')}
               multiline
             />
+
+            <TouchableOpacity
+              style={styles.ruleBox}
+              onPress={() => setCodeRuleOk((v) => !v)}
+              activeOpacity={0.8}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: codeRuleOk }}
+              aria-checked={codeRuleOk}
+              testID="code-rule-sender"
+            >
+              <View style={[styles.ruleCheck, codeRuleOk && styles.ruleCheckOn]}>
+                {codeRuleOk && <Feather name="check" size={14} color={colors.textInverse} />}
+              </View>
+              <View style={styles.flex}>
+                <Text style={styles.ruleTitle}>{t('codeRule.senderTitle')}</Text>
+                <Text style={styles.ruleText}>{t('codeRule.senderBody')}</Text>
+              </View>
+            </TouchableOpacity>
           </Card>
         )}
 
@@ -640,6 +660,7 @@ export function CreateRequestScreen({ navigation }: any) {
             title={step === 2 ? t('sender.createRequest') : `${t('common.next')}  →`}
             onPress={handleNext}
             loading={createDelivery.isPending}
+            disabled={step === 2 && !codeRuleOk}
             style={styles.nextButton}
             testID={step === 2 ? 'create-submit' : 'create-next'}
           />
@@ -651,6 +672,28 @@ export function CreateRequestScreen({ navigation }: any) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  ruleBox: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    alignItems: 'flex-start',
+    backgroundColor: colors.signalSoft,
+    borderRadius: borderRadius.lg,
+    padding: spacing.md,
+    marginTop: spacing.md,
+  },
+  ruleCheck: {
+    width: 22,
+    height: 22,
+    borderRadius: 6,
+    borderWidth: 1.5,
+    borderColor: colors.signalText,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 2,
+  },
+  ruleCheckOn: { backgroundColor: colors.signalText, borderColor: colors.signalText },
+  ruleTitle: { ...typography.body, fontWeight: '600', color: colors.signalText },
+  ruleText: { ...typography.body, color: colors.signalText, marginTop: 2 },
   container: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.lg },
   header: {

@@ -80,6 +80,17 @@ export function ProfileScreen() {
         </TouchableOpacity>
       </View>
 
+      {/* Suspended after repeated lost disputes: say why and how to get a person to look. */}
+      {user?.suspendedAt ? (
+        <View style={styles.suspended} testID="suspended-banner">
+          <Feather name="alert-octagon" size={16} color={colors.signalText} />
+          <View style={{ flex: 1 }}>
+            <Text style={styles.suspendedTitle}>{t('suspension.title')}</Text>
+            <Text style={styles.suspendedText}>{t('suspension.body')}</Text>
+          </View>
+        </View>
+      ) : null}
+
       {/* Growth progress */}
       <View style={styles.growthCard}>
         <View style={styles.growthHead}>
@@ -253,6 +264,17 @@ function SettingsRow({
 }
 
 const styles = StyleSheet.create({
+  suspended: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    alignItems: 'flex-start',
+    backgroundColor: colors.signalSoft,
+    borderRadius: borderRadius.lg,
+    padding: spacing.md,
+    marginBottom: spacing.sm,
+  },
+  suspendedTitle: { ...typography.body, fontWeight: '600', color: colors.signalText },
+  suspendedText: { ...typography.body, color: colors.signalText, marginTop: 2 },
   flex: { flex: 1 },
   container: { flex: 1, backgroundColor: colors.background },
   content: { padding: spacing.lg, paddingBottom: spacing.xxl, gap: spacing.md },

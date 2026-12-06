@@ -22,6 +22,7 @@ import { Pill, BackChip } from '../../components/brand';
 import { colors, spacing, typography, borderRadius, shadow } from '../../theme';
 import type { DeliveryRequest } from '@peerdeliver/shared';
 import { showApiError } from '../../utils/apiError';
+import { ensureCodeRule } from '../../utils/codeRule';
 
 /**
  * Where to look, when the driver has published no route.
@@ -71,6 +72,7 @@ export function AvailableDeliveriesScreen({ navigation }: any) {
   const [selectedDelivery, setSelectedDelivery] = useState<DeliveryRequest | null>(null);
 
   const handleAccept = async (delivery: DeliveryRequest) => {
+    if (!(await ensureCodeRule(t))) return;
     try {
       await assignDelivery.mutateAsync(delivery.id);
       Alert.alert(t('driver.requestSuccess'));

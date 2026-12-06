@@ -75,6 +75,24 @@ const EXACT: Record<string, T> = {
     fr: 'Cette livraison a changé entre-temps. Veuillez actualiser.',
     it: 'Questa consegna è cambiata nel frattempo. Aggiorna la pagina.',
   },
+  'Dein Konto ist gesperrt, weil du innert 90 Tagen 3 Streitfälle verloren hast. Du kannst eine Überprüfung durch eine Person verlangen: hello@shlep.ch.': {
+    de: 'Dein Konto ist gesperrt, weil du innert 90 Tagen 3 Streitfälle verloren hast. Du kannst eine Überprüfung durch eine Person verlangen: hello@shlep.ch.',
+    en: 'Your account is suspended because you lost 3 disputes within 90 days. You can ask for a review by a person: hello@shlep.ch.',
+    fr: 'Votre compte est suspendu car vous avez perdu 3 litiges en 90 jours. Vous pouvez demander un réexamen par une personne : hello@shlep.ch.',
+    it: 'Il tuo account è sospeso perché hai perso 3 controversie in 90 giorni. Puoi chiedere una verifica da parte di una persona: hello@shlep.ch.',
+  },
+  'Bitte bestätige, dass Zahlungen und Sperren automatisch nach der Code-Regel entschieden werden.': {
+    de: 'Bitte bestätige, dass Zahlungen und Sperren automatisch nach der Code-Regel entschieden werden.',
+    en: 'Please confirm that payments and suspensions are decided automatically by the code rule.',
+    fr: 'Veuillez confirmer que les paiements et les suspensions sont décidés automatiquement selon la règle du code.',
+    it: 'Conferma che pagamenti e sospensioni sono decisi automaticamente secondo la regola del codice.',
+  },
+  'Bitte bestätige zuerst die Zahlungsregel: Ohne Code der empfangenden Person gibt es keine Bezahlung.': {
+    de: 'Bitte bestätige zuerst die Zahlungsregel: Ohne Code der empfangenden Person gibt es keine Bezahlung.',
+    en: 'Please confirm the payment rule first: without the recipient\'s code there is no payment.',
+    fr: 'Veuillez d\'abord confirmer la règle de paiement : sans le code du destinataire, pas de paiement.',
+    it: 'Conferma prima la regola di pagamento: senza il codice del destinatario non c\'è pagamento.',
+  },
   'Nur Lieferungen ohne abgeschlossene Zahlung können gelöscht werden.': {
     de: 'Nur Lieferungen ohne abgeschlossene Zahlung können gelöscht werden.',
     en: 'Only deliveries whose payment did not go through can be deleted.',

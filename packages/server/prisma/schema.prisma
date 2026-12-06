@@ -120,6 +120,11 @@ model User {
   /// When the person accepted the terms and privacy policy at sign-up, and which version.
   termsAcceptedAt       DateTime?
   termsVersion          String?
+  /// Set when the account is suspended automatically (3 lost disputes in 90 days). Cleared by a person on review.
+  suspendedAt           DateTime?
+  suspendedReason       String?
+  /// When the driver confirmed the rule "no delivery code, no payment".
+  codeRuleAcceptedAt    DateTime?
 
   @@map("users")
 }
@@ -186,6 +191,8 @@ model DeliveryRequest {
   disputeReason         String?
   disputeResolvedAt     DateTime?
   disputeResolution     String?
+  /// Who lost the dispute under the code rule (counts towards suspension); null when nobody did.
+  disputeLoserId        String?
   /// When the parcel was handed over; dispute and rating windows run from here.
   deliveredAt           DateTime?
   createdAt           DateTime       @default(now())
@@ -197,6 +204,7 @@ model DeliveryRequest {
   @@index([senderId])
   @@index([driverId])
   @@index([recipientId])
+  @@index([disputeLoserId, disputeResolvedAt])
   @@index([status])
   @@map("delivery_requests")
 }

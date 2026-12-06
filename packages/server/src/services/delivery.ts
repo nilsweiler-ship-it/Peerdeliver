@@ -7,7 +7,7 @@ import * as paymentService from './payment';
 import * as emailService from './email';
 import * as pushService from './push';
 import * as smsService from './sms';
-import { assertDriverVerified } from './driverEligibility';
+import { assertDriverVerified, assertCanTakeDeliveries, assertNotSuspended } from './driverEligibility';
 
 // All scalar columns (excluding raw geometry) with ST_AsGeoJSON for coordinates
 const DELIVERY_COLS = `
@@ -177,6 +177,7 @@ export function redactForViewer<T extends Record<string, unknown>>(d: T, viewer:
 }
 
 export async function createDelivery(senderId: string, input: CreateDeliveryInput) {
+  await assertNotSuspended(senderId);
   const pickupCode = generateCode();
   const deliveryCode = generateCode();
 
@@ -592,7 +593,7 @@ export async function offerToRoute(deliveryId: string, senderId: string, routeId
   }
   // Never put a parcel in front of a driver who could not legally take it.
   try {
-    await assertDriverVerified(route.driverId);
+    await assertCanTakeDeliveries(route.driverId);
   } catch {
     throw new AppError(400, 'Diese fahrende Person kann im Moment keine Lieferungen übernehmen');
   }
@@ -721,7 +722,7 @@ export async function acceptOffer(deliveryId: string, driverId: string) {
   if (delivery.status !== 'offered') {
     throw new AppError(400, 'Diese Anfrage ist nicht mehr offen');
   }
-  await assertDriverVerified(driverId);
+  await assertCanTakeDeliveries(driverId);
   // Same gate as claiming a delivery: we must be able to pay this person.
   if (!(await paymentService.driverCanReceivePayouts(driverId))) {
     throw new AppError(400, 'Complete payout setup before accepting deliveries');
@@ -824,7 +825,7 @@ export async function declineOffer(deliveryId: string, driverId: string) {
 }
 
 export async function assignDelivery(deliveryId: string, driverId: string) {
-  await assertDriverVerified(driverId);
+  await assertCanTakeDeliveries(driverId);
   // In real-payment mode, block drivers who haven't completed payout onboarding —
   // otherwise we couldn't pay them out on delivery. (No-op in simulated mode.)
   if (!(await paymentService.driverCanReceivePayouts(driverId))) {

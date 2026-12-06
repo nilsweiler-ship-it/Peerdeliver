@@ -51,7 +51,7 @@ const run = Date.now().toString(36);
 async function reg(name, role, extra = {}) {
   const email = `p0-${name}-${run}@example.com`;
   const r = await call('POST', '/auth/register', null, {
-    email, password: 'P0-Regression-1', acceptTerms: true, firstName: name, lastName: 'Test', role, ...extra,
+    email, password: 'P0-Regression-1', acceptTerms: true, acceptAutomatedDecisions: true, firstName: name, lastName: 'Test', role, ...extra,
   });
   const tok = r.d?.tokens?.accessToken ?? r.d?.accessToken;
   if (!tok) throw new Error(`register ${name} failed: ${r.s} ${JSON.stringify(r.j)}`);
@@ -61,6 +61,9 @@ async function reg(name, role, extra = {}) {
 async function verified(user) {
   const v = await call('POST', '/users/verification/dev-verify-all', user.tok);
   if (v.s !== 200) throw new Error(`dev-verify-all failed (${v.s}) — is the server in development mode without a live Stripe key?`);
+  // …and to have confirmed the payment rule ("no code, no payment") once.
+  const c = await call('POST', '/users/code-rule', user.tok);
+  if (c.s !== 200) throw new Error(`code-rule failed (${c.s})`);
   return user;
 }
 
@@ -275,7 +278,7 @@ console.log('\n#1b no code via a second account under the recipient\'s email');
     asDriver && !asDriver.recipientEmail && !asDriver.recipientPhone && !asDriver.stripePaymentIntentId && !asDriver.twintPhone, asDriver);
   // …and could not use it if they had it: same mailbox, different case.
   const dup = await call('POST', '/auth/register', null, {
-    email: R.email.toUpperCase(), password: 'P0-Regression-1', acceptTerms: true, firstName: 'Mallory', lastName: 'X', role: 'recipient',
+    email: R.email.toUpperCase(), password: 'P0-Regression-1', acceptTerms: true, acceptAutomatedDecisions: true, firstName: 'Mallory', lastName: 'X', role: 'recipient',
   });
   check('second account for the same mailbox in other case refused', dup.s === 409, { s: dup.s });
   const login = await call('POST', '/auth/login', null, { email: R.email.toUpperCase(), password: 'P0-Regression-1' });
@@ -287,7 +290,7 @@ console.log('\n#1b no code via a second account under the recipient\'s email');
   const lid = (await call('POST', '/deliveries', S.tok, body({ recipientEmail: lateEmail }))).d.id;
   await pay(lid);
   const late = await call('POST', '/auth/register', null, {
-    email: lateEmail, password: 'P0-Regression-1', acceptTerms: true, firstName: 'Late', lastName: 'R', role: 'recipient',
+    email: lateEmail, password: 'P0-Regression-1', acceptTerms: true, acceptAutomatedDecisions: true, firstName: 'Late', lastName: 'R', role: 'recipient',
   });
   const lateTok = late.d?.tokens?.accessToken;
   const lateView = ((await call('GET', '/deliveries/mine', lateTok)).d ?? []).find((d) => d.id === lid);
@@ -469,7 +472,7 @@ console.log('\nP1 validation');
   check('a new phone number is unverified again', pp?.phoneVerified === false && pp?.verificationStatus !== 'verified',
     { phoneVerified: pp?.phoneVerified, status: pp?.verificationStatus });
   const it = await call('POST', '/auth/register', null, {
-    email: `p0-it-${run}@example.com`, password: 'P0-Regression-1', acceptTerms: true, firstName: 'Lia', lastName: 'Ticino', role: 'sender', language: 'it',
+    email: `p0-it-${run}@example.com`, password: 'P0-Regression-1', acceptTerms: true, acceptAutomatedDecisions: true, firstName: 'Lia', lastName: 'Ticino', role: 'sender', language: 'it',
   });
   check('Italian accepted at sign-up', it.s === 201 && it.d?.user?.language === 'it', { s: it.s, lang: it.d?.user?.language });
 
@@ -566,6 +569,43 @@ console.log('\ndelete unpaid');
   await call('PATCH', `/deliveries/${cancelled}/status`, S.tok, { status: 'cancelled' });
   const list = (await call('GET', '/deliveries/mine', S.tok)).d ?? [];
   check('an ordinary refunded cancellation is still listed', list.some((d) => d.id === cancelled), {});
+}
+
+// ── Consent, the payment rule and the booking horizon ────────────────────
+console.log('\nconsent and code rule');
+{
+  const noConsent = await call('POST', '/auth/register', null, {
+    email: `p0-noauto-${run}@example.com`, password: 'P0-Regression-1', acceptTerms: true, firstName: 'No', lastName: 'Auto', role: 'sender',
+  });
+  check('sign-up without consent to automated decisions is refused', noConsent.s === 400, { s: noConsent.s });
+
+  const terms = await call('POST', '/users/terms', S.tok, { acceptTerms: true, acceptAutomatedDecisions: true });
+  check('an existing account can accept the current terms', terms.s === 200 && !!terms.d?.termsVersion, { s: terms.s, v: terms.d?.termsVersion });
+  const termsHalf = await call('POST', '/users/terms', S.tok, { acceptTerms: true });
+  check('…but not without the automated-decisions consent', termsHalf.s === 400, { s: termsHalf.s });
+
+  // A verified driver who has not confirmed the rule cannot take a delivery.
+  const N = await reg('norule', 'driver', car);
+  await call('POST', '/users/verification/dev-verify-all', N.tok);
+  const id = await create();
+  await pay(id);
+  const refused = await call('PATCH', `/deliveries/${id}/assign`, N.tok);
+  check('taking a delivery without confirming the code rule is refused', refused.s === 403 && refused.j?.code === 'CODE_RULE_REQUIRED', { s: refused.s, j: refused.j });
+  const route = await call('POST', '/routes', N.tok, {
+    originAddress: ZH.label, originPoint: ZH.point, destinationAddress: WI.label, destinationPoint: WI.point,
+    routeType: 'one_time', departureTime: new Date(Date.now() + DAY).toISOString(), availableSize: 'L',
+  });
+  check('…and so is publishing a route', route.s === 403 && route.j?.code === 'CODE_RULE_REQUIRED', { s: route.s, j: route.j });
+  const ok = await call('POST', '/users/code-rule', N.tok);
+  check('confirming it is recorded', ok.s === 200 && !!ok.d?.codeRuleAcceptedAt, { s: ok.s });
+  const again = await call('PATCH', `/deliveries/${id}/assign`, N.tok);
+  check('…after which the delivery can be taken', again.s === 200, { s: again.s, j: again.j });
+
+  const far = await call('POST', '/deliveries', S.tok, body({
+    deliveryWindowStart: new Date(Date.now() + 61 * DAY).toISOString(),
+    deliveryWindowEnd: new Date(Date.now() + 62 * DAY).toISOString(),
+  }));
+  check('booking more than 60 days ahead is refused', far.s === 400, { s: far.s, e: far.j?.error });
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

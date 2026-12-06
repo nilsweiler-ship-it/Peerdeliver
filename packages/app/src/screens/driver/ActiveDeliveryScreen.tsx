@@ -26,6 +26,7 @@ import {
 import type { DeliveryRequest, DeliveryStatus } from '@peerdeliver/shared';
 import { SOCKET_EVENTS } from '@peerdeliver/shared';
 import { showApiError } from '../../utils/apiError';
+import { ensureCodeRule } from '../../utils/codeRule';
 
 const DRIVER_ACTIVE_STATUSES: DeliveryStatus[] = ['requested', 'offered', 'matched', 'accepted', 'picked_up', 'in_transit', 'disputed'];
 
@@ -39,6 +40,7 @@ function DeliveryActionCard({ delivery, navigation }: { delivery: DeliveryReques
   const declineOffer = useDeclineOffer();
 
   const handleAcceptOffer = async () => {
+    if (!(await ensureCodeRule(t))) return;
     try {
       await acceptOffer.mutateAsync(delivery.id);
       Alert.alert(t('driver.offerAccepted'));

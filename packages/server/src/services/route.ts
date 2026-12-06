@@ -1,6 +1,6 @@
 import { prisma } from '../config';
 import type { CreateRouteInput } from '@peerdeliver/shared';
-import { assertDriverVerified, phoneOnlyDriversAllowed } from './driverEligibility';
+import { assertCanTakeDeliveries, phoneOnlyDriversAllowed } from './driverEligibility';
 
 const ROUTE_COLS = `
   dr.id, dr."driverId",
@@ -49,7 +49,7 @@ function transformRoute(row: RawRouteRow) {
 export async function createRoute(driverId: string, input: CreateRouteInput) {
   // A published route is an offer to carry strangers' parcels; senders can
   // pick it directly. Same bar as claiming a delivery.
-  await assertDriverVerified(driverId);
+  await assertCanTakeDeliveries(driverId);
   const inserted: { id: string }[] = await prisma.$queryRaw`
     INSERT INTO driver_routes (
       id, "driverId", "originAddress", "originPoint",

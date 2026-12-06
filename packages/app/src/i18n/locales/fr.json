@@ -257,7 +257,8 @@
   },
   "legal": {
     "lastUpdated": "Dernière mise à jour : {{date}}",
-    "agree": "J’ai lu et j’accepte :"
+    "agree": "J’ai lu et j’accepte :",
+    "agreeAutomated": "J'accepte que les paiements et les suspensions de compte soient décidés automatiquement selon la règle du code. Je peux à tout moment demander un réexamen par une personne."
   },
   "home": {
     "activeDeliveries": "Livraisons actives",
@@ -548,20 +549,38 @@
     "report": "Signaler un problème",
     "title": "Signaler un problème",
     "intro": "Dites-nous ce qui s'est passé : le colis n'est pas arrivé, est arrivé endommagé, ou la remise ne fonctionne pas.",
-    "moneyHeld": "Le paiement est retenu pendant 3 jours. Ensuite, jusqu'à CHF 50 sont remboursés automatiquement à l'expéditeur ; au-delà, Shlep décide.",
+    "moneyHeld": "Le paiement est retenu pendant 3 jours. Si le code du destinataire a été saisi d'ici là, le conducteur est payé ; sinon l'expéditeur est remboursé du montant total. Un signalement seul ne déplace pas d'argent.",
     "whatHappened": "Que s’est-il passé ?",
     "placeholder": "p. ex. Le colis devait arriver hier et le chauffeur ne répond pas.",
     "submit": "Envoyer",
     "sentTitle": "Merci — nous nous en occupons",
-    "sentBody": "Le paiement est retenu pendant 3 jours. Ensuite, jusqu'à CHF 50 sont remboursés automatiquement à l'expéditeur ; au-delà, Shlep décide.",
+    "sentBody": "Le paiement est retenu pendant 3 jours. Ensuite, le code décide : saisi, le conducteur est payé ; non saisi, l'expéditeur est remboursé du montant total.",
     "unconfirmedTitle": "Pas encore confirmée",
     "unconfirmedBody": "Le colis a été récupéré, mais la remise n'a pas encore été confirmée avec le code. Dès que le code est saisi, la livraison est terminée. Sans code, le montant est remboursé après 3 jours.",
     "underReviewTitle": "En cours d’examen",
-    "underReviewBody": "Un problème a été signalé pour cette livraison. Le paiement est retenu pendant 3 jours ; ensuite, jusqu'à CHF 50 sont remboursés automatiquement, au-delà Shlep décide.",
+    "underReviewBody": "Un problème a été signalé pour cette livraison. Le paiement est retenu pendant 3 jours ; ensuite, le code du destinataire décide qui reçoit l'argent.",
     "underReviewDriver": "Saisissez le code du destinataire dès que vous avez remis le colis. Sans code, le montant est remboursé à l'expéditeur après 3 jours."
   },
   "rating": {
     "rateDriver": "Évaluer le chauffeur",
     "thanks": "Merci pour votre évaluation !"
+  },
+  "codeRule": {
+    "title": "Pas de code, pas de paiement",
+    "body": "Vous n'êtes payé que si le destinataire vous montre son code lors de la remise et que vous le saisissez. Sans code, l'expéditeur est remboursé, même si vous avez livré le colis. Demandez donc toujours à voir le code.",
+    "confirm": "Compris et confirmé",
+    "senderTitle": "Pas de code, pas de paiement",
+    "senderBody": "Le conducteur n'est payé qu'une fois que le destinataire a montré son code lors de la remise. Sans code, vous êtes remboursé du montant total. En cas de dommage ou de perte, vous vous arrangez avec le conducteur. Je confirme cette règle."
+  },
+  "suspension": {
+    "title": "Compte suspendu",
+    "body": "Vous avez perdu 3 litiges en 90 jours. Les nouvelles livraisons et les nouveaux trajets sont bloqués ; vous pouvez terminer les livraisons en cours. Pour demander un réexamen par une personne, écrivez à hello@shlep.ch."
+  },
+  "termsUpdate": {
+    "title": "Nos conditions ont changé",
+    "intro": "Avant de continuer, veuillez accepter les conditions générales et la politique de confidentialité actuelles.",
+    "rule": "Nouveau : le code du destinataire décide qui reçoit l'argent. Avec le code, le conducteur est payé ; sans code, l'expéditeur est remboursé. Quiconque perd 3 litiges en 90 jours est suspendu automatiquement.",
+    "accept": "Accepter et continuer",
+    "logout": "Se déconnecter"
   }
 }
