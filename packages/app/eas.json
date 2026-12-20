@@ -27,19 +27,20 @@
       "autoIncrement": true,
       "ios": { "resourceClass": "m-medium" },
       "android": { "buildType": "app-bundle" },
-      "channel": "production"
+      "channel": "production",
+      "environment": "production"
     }
   },
   "submit": {
     "production": {
       "ios": {
         "appleId": "nils.weiler@gmail.com",
-        "ascAppId": "REPLACE_WITH_APP_STORE_CONNECT_APP_ID",
         "appleTeamId": "LBW588R77K"
       },
       "android": {
         "serviceAccountKeyPath": "./google-play-key.json",
-        "track": "internal"
+        "track": "alpha",
+        "releaseStatus": "draft"
       }
     }
   }

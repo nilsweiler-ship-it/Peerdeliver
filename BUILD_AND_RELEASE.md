@@ -79,7 +79,9 @@ npx eas-cli@latest submit --platform ios --latest
 
 ## Weg 3 — Store-Release
 
-**Voraussetzung:** Apple Developer Program aktiv, App in App Store Connect angelegt, und in `eas.json` unter `submit.production.ios.ascAppId` die App-ID eingetragen (steht in App Store Connect → App → App Information → Apple ID).
+**Voraussetzung:** Apple Developer Program aktiv. Die App in App Store Connect muss nicht vorher existieren: `eas submit` fragt beim ersten Mal nach und legt sie an. Danach die App-ID (App Store Connect → App → App-Informationen → Apple-ID) in `eas.json` unter `submit.production.ios.ascAppId` eintragen, damit die Frage wegfällt.
+
+Schritt für Schritt für die Testphase (TestFlight + geschlossener Play-Test): `store/ANLEITUNG.md`.
 
 ```bash
 cd "$HOME/Peerdeliver/packages/app"
