@@ -582,5 +582,11 @@
     "rule": "New: the recipient's code decides who gets the money. With the code the driver is paid; without it the sender gets the amount back. Anyone who loses 3 disputes within 90 days is suspended automatically.",
     "accept": "Accept and continue",
     "logout": "Log out"
+  },
+  "location": {
+    "disclosureTitle": "Share your location in the background too?",
+    "disclosureBody": "Shlep collects your location during an active delivery, even when the app is closed or not in use, so the sender can see where their parcel is. Sharing stops automatically as soon as the delivery is complete. Without this permission, your location is only shared while the app is open.",
+    "disclosureAccept": "Continue",
+    "disclosureDecline": "No, thanks"
   }
 }

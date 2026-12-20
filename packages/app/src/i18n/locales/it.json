@@ -582,5 +582,11 @@
     "rule": "Novità: il codice del destinatario decide chi riceve il denaro. Con il codice il conducente viene pagato; senza codice il mittente riceve indietro l'importo. Chi perde 3 controversie in 90 giorni viene sospeso automaticamente.",
     "accept": "Accetta e continua",
     "logout": "Esci"
+  },
+  "location": {
+    "disclosureTitle": "Condividere la posizione anche in background?",
+    "disclosureBody": "Shlep rileva la tua posizione durante una consegna in corso, anche quando l'app è chiusa o non in uso, affinché il mittente veda dove si trova il suo pacco. La condivisione termina automaticamente appena la consegna è conclusa. Senza questo permesso, la tua posizione viene condivisa solo mentre l'app è aperta.",
+    "disclosureAccept": "Continua",
+    "disclosureDecline": "No, grazie"
   }
 }

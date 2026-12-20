@@ -27,6 +27,7 @@ import type { DeliveryRequest, DeliveryStatus } from '@peerdeliver/shared';
 import { SOCKET_EVENTS } from '@peerdeliver/shared';
 import { showApiError } from '../../utils/apiError';
 import { ensureCodeRule } from '../../utils/codeRule';
+import { discloseBackgroundLocation } from '../../utils/locationDisclosure';
 
 const DRIVER_ACTIVE_STATUSES: DeliveryStatus[] = ['requested', 'offered', 'matched', 'accepted', 'picked_up', 'in_transit', 'disputed'];
 
@@ -304,7 +305,7 @@ export function ActiveDeliveryScreen({ navigation }: any) {
       // otherwise the sender's map freezes exactly when the driving starts.
       // Declining background permission is fine: foreground tracking above
       // still works, so this is an enhancement rather than a requirement.
-      if (!cancelled && (await requestBackgroundPermission()) && !cancelled) {
+      if (!cancelled && (await discloseBackgroundLocation(t)) && (await requestBackgroundPermission()) && !cancelled) {
         await startBackgroundLocation(deliveryIds);
       }
     };

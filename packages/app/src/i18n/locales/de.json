@@ -582,5 +582,11 @@
     "rule": "Neu: Der Code der empfangenden Person entscheidet, wer das Geld bekommt. Mit Code wird die fahrende Person bezahlt, ohne Code bekommt die sendende Person den Betrag zurück. Wer innert 90 Tagen 3 Streitfälle verliert, wird automatisch gesperrt.",
     "accept": "Akzeptieren und weiter",
     "logout": "Abmelden"
+  },
+  "location": {
+    "disclosureTitle": "Standort auch im Hintergrund teilen?",
+    "disclosureBody": "Shlep erfasst deinen Standort während einer laufenden Lieferung, auch wenn die App geschlossen oder nicht in Gebrauch ist, damit die sendende Person sieht, wo ihr Paket ist. Das Teilen endet automatisch, sobald die Lieferung abgeschlossen ist. Ohne diese Erlaubnis wird dein Standort nur geteilt, solange die App offen ist.",
+    "disclosureAccept": "Weiter",
+    "disclosureDecline": "Nein, danke"
   }
 }

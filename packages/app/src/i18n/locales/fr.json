@@ -582,5 +582,11 @@
     "rule": "Nouveau : le code du destinataire décide qui reçoit l'argent. Avec le code, le conducteur est payé ; sans code, l'expéditeur est remboursé. Quiconque perd 3 litiges en 90 jours est suspendu automatiquement.",
     "accept": "Accepter et continuer",
     "logout": "Se déconnecter"
+  },
+  "location": {
+    "disclosureTitle": "Partager aussi votre position en arrière-plan ?",
+    "disclosureBody": "Shlep collecte votre position pendant une livraison en cours, même lorsque l'application est fermée ou n'est pas utilisée, afin que l'expéditeur voie où se trouve son colis. Le partage s'arrête automatiquement dès que la livraison est terminée. Sans cette autorisation, votre position n'est partagée que lorsque l'application est ouverte.",
+    "disclosureAccept": "Continuer",
+    "disclosureDecline": "Non, merci"
   }
 }
