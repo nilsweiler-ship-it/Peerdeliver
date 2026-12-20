@@ -149,7 +149,8 @@
     "cancelPaidDoneBody": "Il rimborso è in arrivo.",
     "deleteUnpaid": "Elimina consegna",
     "deleteUnpaidConfirmTitle": "Eliminare questa consegna?",
-    "deleteUnpaidConfirmBody": "Scomparirà dal tuo elenco. Non si può annullare."
+    "deleteUnpaidConfirmBody": "Scomparirà dal tuo elenco. Non si può annullare.",
+    "packagingNoneHint": "Opzione con meno CO₂"
   },
   "driver": {
     "publishRoute": "Pubblica un tragitto",
@@ -203,7 +204,9 @@
     "declineOffer": "Rifiuta",
     "offerAccepted": "Accettato — potete concordare la consegna.",
     "offerDeclined": "Rifiutato. La consegna è di nuovo aperta.",
-    "searchingFromFallback": "Non hai ancora pubblicato un percorso — per ora mostriamo le consegne intorno a Zurigo. Pubblica il tuo percorso e questa lista corrisponderà ai tuoi viaggi."
+    "searchingFromFallback": "Non hai ancora pubblicato un percorso — per ora mostriamo le consegne intorno a Zurigo. Pubblica il tuo percorso e questa lista corrisponderà ai tuoi viaggi.",
+    "routeActive": "Attiva",
+    "routeInactive": "Inattiva"
   },
   "recipient": {
     "incomingDeliveries": "Consegne in arrivo",
@@ -588,5 +591,10 @@
     "disclosureBody": "Shlep rileva la tua posizione durante una consegna in corso, anche quando l'app è chiusa o non in uso, affinché il mittente veda dove si trova il suo pacco. La condivisione termina automaticamente appena la consegna è conclusa. Senza questo permesso, la tua posizione viene condivisa solo mentre l'app è aperta.",
     "disclosureAccept": "Continua",
     "disclosureDecline": "No, grazie"
+  },
+  "createRequest": {
+    "stepPackage": "Pacco",
+    "stepAddress": "Indirizzo",
+    "stepPrice": "Prezzo"
   }
 }

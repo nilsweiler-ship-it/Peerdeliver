@@ -149,7 +149,8 @@
     "cancelPaidDoneBody": "Votre remboursement est en cours.",
     "deleteUnpaid": "Supprimer la livraison",
     "deleteUnpaidConfirmTitle": "Supprimer cette livraison ?",
-    "deleteUnpaidConfirmBody": "Elle disparaîtra de votre liste. Cette action est irréversible."
+    "deleteUnpaidConfirmBody": "Elle disparaîtra de votre liste. Cette action est irréversible.",
+    "packagingNoneHint": "Option la plus sobre en CO₂"
   },
   "driver": {
     "publishRoute": "Publier un trajet",
@@ -203,7 +204,9 @@
     "declineOffer": "Refuser",
     "offerAccepted": "Accepté — vous pouvez organiser la remise.",
     "offerDeclined": "Refusé. La livraison est à nouveau ouverte.",
-    "searchingFromFallback": "Vous n'avez pas encore publié de trajet — nous montrons pour l'instant les livraisons autour de Zurich. Publiez votre trajet et cette liste correspondra à vos déplacements."
+    "searchingFromFallback": "Vous n'avez pas encore publié de trajet — nous montrons pour l'instant les livraisons autour de Zurich. Publiez votre trajet et cette liste correspondra à vos déplacements.",
+    "routeActive": "Active",
+    "routeInactive": "Inactive"
   },
   "recipient": {
     "incomingDeliveries": "Livraisons à recevoir",
@@ -588,5 +591,10 @@
     "disclosureBody": "Shlep collecte votre position pendant une livraison en cours, même lorsque l'application est fermée ou n'est pas utilisée, afin que l'expéditeur voie où se trouve son colis. Le partage s'arrête automatiquement dès que la livraison est terminée. Sans cette autorisation, votre position n'est partagée que lorsque l'application est ouverte.",
     "disclosureAccept": "Continuer",
     "disclosureDecline": "Non, merci"
+  },
+  "createRequest": {
+    "stepPackage": "Colis",
+    "stepAddress": "Adresse",
+    "stepPrice": "Prix"
   }
 }
