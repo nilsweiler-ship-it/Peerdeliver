@@ -126,7 +126,11 @@ export function HomeScreen({ navigation }: any) {
   const unreadCount = conversations?.reduce((sum, c) => sum + c.unreadCount, 0) || 0;
 
   // The primary "active deliveries" stat depends on the viewer's role.
-  const primaryDeliveries = isSender ? senderDeliveries : isDriver ? driverDeliveries : recipientDeliveries;
+  // Someone who both sends and drives sees everything they are part of; a
+  // delivery they send and also carry (not allowed, but defensively) counts once.
+  const primaryDeliveries = isSender && isDriver
+    ? activeDeliveries.filter((d) => d.senderId === user?.id || d.driverId === user?.id)
+    : isSender ? senderDeliveries : isDriver ? driverDeliveries : recipientDeliveries;
   const primaryNav: [string, string] = isSender
     ? ['SenderStack', 'MyShipments']
     : isDriver

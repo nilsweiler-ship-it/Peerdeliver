@@ -32,12 +32,12 @@ export function RouteCard({ route, onPress, showDriver = false }: RouteCardProps
       <Card style={styles.card}>
         <View style={styles.header}>
           {route.isActive ? (
-            <Badge label="ACTIVE" variant="success" />
+            <Badge label={t('driver.routeActive').toUpperCase()} variant="success" />
           ) : (
-            <Badge label="INACTIVE" variant="neutral" />
+            <Badge label={t('driver.routeInactive').toUpperCase()} variant="neutral" />
           )}
           <Badge
-            label={route.routeType === 'recurring' ? 'RECURRING' : 'ONE-TIME'}
+            label={(route.routeType === 'recurring' ? t('driver.recurring') : t('driver.oneTime')).toUpperCase()}
             variant="info"
           />
         </View>

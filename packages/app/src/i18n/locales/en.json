@@ -149,7 +149,8 @@
     "cancelPaidDoneBody": "Your refund is on its way.",
     "deleteUnpaid": "Delete delivery",
     "deleteUnpaidConfirmTitle": "Delete this delivery?",
-    "deleteUnpaidConfirmBody": "It will disappear from your list. This cannot be undone."
+    "deleteUnpaidConfirmBody": "It will disappear from your list. This cannot be undone.",
+    "packagingNoneHint": "Lowest-CO₂ option"
   },
   "driver": {
     "publishRoute": "Publish Route",
@@ -203,7 +204,9 @@
     "declineOffer": "Decline",
     "offerAccepted": "Accepted — you can arrange the handover now.",
     "offerDeclined": "Declined. The delivery is open again.",
-    "searchingFromFallback": "You haven't published a route yet — for now we're showing deliveries around Zürich. Publish your route and this list will match your trips."
+    "searchingFromFallback": "You haven't published a route yet — for now we're showing deliveries around Zürich. Publish your route and this list will match your trips.",
+    "routeActive": "Active",
+    "routeInactive": "Inactive"
   },
   "recipient": {
     "incomingDeliveries": "Incoming Deliveries",
@@ -582,5 +585,16 @@
     "rule": "New: the recipient's code decides who gets the money. With the code the driver is paid; without it the sender gets the amount back. Anyone who loses 3 disputes within 90 days is suspended automatically.",
     "accept": "Accept and continue",
     "logout": "Log out"
+  },
+  "location": {
+    "disclosureTitle": "Share your location in the background too?",
+    "disclosureBody": "Shlep collects your location during an active delivery, even when the app is closed or not in use, so the sender can see where their parcel is. Sharing stops automatically as soon as the delivery is complete. Without this permission, your location is only shared while the app is open.",
+    "disclosureAccept": "Continue",
+    "disclosureDecline": "No, thanks"
+  },
+  "createRequest": {
+    "stepPackage": "Package",
+    "stepAddress": "Address",
+    "stepPrice": "Price"
   }
 }

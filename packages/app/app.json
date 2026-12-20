@@ -2,7 +2,7 @@
   "expo": {
     "name": "Shlep",
     "slug": "shlep",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "icon": "./assets/icon.png",
@@ -24,10 +24,7 @@
       "infoPlist": {
         "NSLocationWhenInUseUsageDescription": "Shlep zeigt der sendenden Person, wo sich ihre Lieferung gerade befindet — nur während einer laufenden Fahrt.",
         "NSLocationAlwaysAndWhenInUseUsageDescription": "Damit die Live-Verfolgung weiterläuft, wenn dein Bildschirm gesperrt ist. Shlep verfolgt deinen Standort ausschliesslich während einer aktiven Lieferung und stoppt danach automatisch.",
-        "NSCameraUsageDescription": "Für Fotos des Pakets bei Übergabe und Zustellung.",
-        "NSPhotoLibraryUsageDescription": "Um ein Profilbild oder ein Foto des Pakets auszuwählen.",
         "UIBackgroundModes": [
-          "location",
           "location"
         ],
         "ITSAppUsesNonExemptEncryption": false

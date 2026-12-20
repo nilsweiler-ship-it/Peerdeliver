@@ -61,7 +61,7 @@ const PACKAGING_OPTIONS: {
   fallback: string;
   hint?: string;
 }[] = [
-  { key: 'none', labelKey: 'sender.packagingNone', fallback: 'Keine', hint: 'CO₂-ärmste Option' },
+  { key: 'none', labelKey: 'sender.packagingNone', fallback: 'Keine', hint: 'sender.packagingNoneHint' },
   { key: 'reused', labelKey: 'sender.packagingReused', fallback: 'Wiederverwendet' },
   { key: 'cardboard', labelKey: 'sender.packagingCardboard', fallback: 'Neuer Karton' },
   { key: 'other', labelKey: 'sender.packagingOther', fallback: 'Anderes' },
@@ -300,7 +300,7 @@ export function CreateRequestScreen({ navigation }: any) {
         </View>
 
         {/* Stepper */}
-        <Stepper steps={['Package', 'Address', 'Budget']} current={step + 1} />
+        <Stepper steps={[t('createRequest.stepPackage'), t('createRequest.stepAddress'), t('createRequest.stepPrice')]} current={step + 1} />
 
         {/* Step 0: Package Details */}
         {step === 0 && (
@@ -375,7 +375,7 @@ export function CreateRequestScreen({ navigation }: any) {
                     </Text>
                     {!!o.hint && (
                       <Text style={[styles.packagingHint, selected && styles.packagingHintSelected]}>
-                        {o.hint}
+                        {t(o.hint)}
                       </Text>
                     )}
                   </TouchableOpacity>

@@ -209,7 +209,7 @@ export function PublishRouteScreen({ navigation }: any) {
           </View>
 
           <Input
-            label={`${t('driver.maxDetour')} (min)`}
+            label={t('driver.maxDetour')}
             value={maxDetour}
             onChangeText={setMaxDetour}
             keyboardType="numeric"

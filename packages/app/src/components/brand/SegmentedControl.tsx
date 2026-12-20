@@ -29,7 +29,7 @@ export function SegmentedControl({ segments, value, onChange, style }: Segmented
             onPress={() => onChange(s.key)}
             style={[styles.seg, active && styles.segActive]}
           >
-            <Text style={[styles.label, active && styles.labelActive]}>
+            <Text style={[styles.label, active && styles.labelActive]} numberOfLines={1}>
               {s.label}
               {s.count !== undefined && <Text style={styles.count}>  {s.count}</Text>}
             </Text>
@@ -49,7 +49,12 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   seg: {
-    flex: 1,
+    // Grow from the label's own width, so a long label ("Abgeschlossen 0")
+    // takes the room it needs instead of wrapping inside an equal third.
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: 'auto',
+    paddingHorizontal: spacing.sm,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: spacing.sm,
