@@ -27,7 +27,8 @@
         "UIBackgroundModes": [
           "location"
         ],
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSCameraUsageDescription": "Shlep verwendet die Kamera nur, wenn du beim Bezahlen deine Karte scannst, statt die Nummer einzutippen."
       }
     },
     "android": {
