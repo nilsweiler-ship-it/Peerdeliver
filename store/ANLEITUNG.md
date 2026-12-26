@@ -15,10 +15,11 @@ Alle Texte zum Einfügen: `store/listing.md` · Datenschutz und Prüfnotiz: `sto
 2. **Apple:** https://developer.apple.com/account → *Mitgliedschaftsdetails* → **Entitätstyp**.
    - «Individual» → im Store steht dein Name als Anbieter. Für die Testphase okay.
    - «Organization» → der Firmenname steht im Store.
-3. **Google:** https://play.google.com/console → öffnet sich die Console ohne Registrierung, hast du ein Konto. Unter *Einstellungen → Entwicklerkonto → Kontodetails* steht der **Kontotyp**.
-   - **Privat** (nach Nov. 2023 erstellt): Google verlangt vor der öffentlichen Version einen geschlossenen Test mit **mindestens 12 Personen während 14 Tagen am Stück**. Genau das machen wir ohnehin.
-   - **Organisation:** diese Pflicht entfällt.
-   - Kein Konto: registrieren (USD 25, Ausweis-Prüfung, 1–3 Tage). Für eine Firma braucht es eine D-U-N-S-Nummer (bis 30 Tage), darum für jetzt **privat** registrieren.
+3. **Google:** Das Konto ist ein **Organisationskonto**. Die Regel «12 Testpersonen während 14 Tagen» gilt damit **nicht**. Vor dem ersten Upload verlangt Google aber vier Prüfungen (Startseite der Play Console):
+   - Identität: Handelsregisterauszug + Pass/ID (dauert einige Tage, zuerst starten)
+   - Händlerstatus: «Händler» (Trader); öffentlich sichtbar in der EU → Firmenadresse, hello@shlep.ch, Geschäftsnummer
+   - Website: shlep.ch in der Google Search Console per DNS-TXT-Eintrag bestätigen, dann in der Play Console Prüfung anfordern
+   - Telefonnummern: wird erst nach den anderen drei freigeschaltet
 
 ## 1. Konten für die Prüfung anlegen (5 Min.)
 
@@ -58,9 +59,10 @@ Den Schlüssel nicht in den Chat kopieren. Er ist zwar öffentlich gedacht, aber
 
 ```bash
 cd ~/Peerdeliver/packages/app
-npx eas-cli@latest build --platform ios --profile production
-npx eas-cli@latest submit --platform ios --latest
+npx eas-cli@latest build --platform ios --profile production --auto-submit
 ```
+
+(Erledigt am 25.12.2026: App-ID 6852056142, Build 4 in TestFlight.)
 
 - `eas submit` fragt beim ersten Mal nach deinem Apple-Login und bietet an, die App in App Store Connect **anzulegen** → Ja. Bundle-ID `ch.shlep.app`, Name «Shlep», Sprache Deutsch.
 - Danach braucht Apple 10–30 Min. für die Verarbeitung. Du bekommst ein Mail.
@@ -134,14 +136,13 @@ Ab der zweiten Version reicht `npx eas-cli@latest submit --platform android --la
 
 ## 5. Testpersonen (das braucht am meisten Vorlauf)
 
-- **15–25 Personen**, davon mindestens **12 mit Android** (wegen der Google-Regel). Ideal: Leute, die regelmässig zwischen Zürich, Bern, Basel, Winterthur oder Luzern pendeln.
+- **15–25 Personen**, gemischt iPhone und Android (die 12-Personen-Regel von Google gilt für das Organisationskonto nicht). Ideal: Leute, die regelmässig zwischen Zürich, Bern, Basel, Winterthur oder Luzern pendeln.
 - Android-Testpersonen brauchen ein Google-Konto (Gmail-Adresse für die Liste). iPhone-Testpersonen brauchen nur den TestFlight-Link.
-- Die 14 Tage zählen ab dem Moment, in dem die 12. Person **beigetreten** ist. Niemand sollte in dieser Zeit wieder austreten.
 - Text zum Einladen: siehe Mail-Entwurf im Chat.
 
-## 6. Nach 14 Tagen (Android) bzw. nach der GwG-Antwort
+## 6. Nach der Testphase und der GwG-Antwort
 
-- Google: *Dashboard* → **Zugriff auf die Produktion beantragen** (Fragen zum Test beantworten: wie viele Tester, welches Feedback, was geändert).
+- Google: Release vom geschlossenen Test in **Produktion** übernehmen (*Release → Produktion → Release erstellen → bestehende Version aus der Bibliothek hinzufügen*).
 - Apple: Store-Version mit derselben Build einreichen (*App Store → 1.0.0 vorbereiten*, Texte, Screenshots aus `store/screenshots/apple-6.9/`, Datenschutz-Angaben). Prüfung meist 1–2 Tage.
 - Öffentlich schalten **erst**, wenn die Anwältin die Zahlungsstruktur bestätigt hat.
 
