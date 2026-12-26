@@ -1,4 +1,6 @@
 import { prisma } from '../config';
+import { AppError } from '../middleware';
+import { SYSTEM_MESSAGE_PREFIX } from '@peerdeliver/shared';
 
 export async function getMessages(deliveryRequestId: string) {
   return prisma.message.findMany({
@@ -9,6 +11,11 @@ export async function getMessages(deliveryRequestId: string) {
 }
 
 export async function createMessage(deliveryRequestId: string, senderId: string, content: string) {
+  // Notices the server posts start with this prefix and are shown as Shlep's
+  // own; a user typing it could fake one.
+  if (typeof content === 'string' && content.trimStart().startsWith(SYSTEM_MESSAGE_PREFIX)) {
+    throw new AppError(400, 'Invalid message');
+  }
   return prisma.message.create({
     data: { deliveryRequestId, senderId, content },
     include: { sender: { select: { id: true, firstName: true, lastName: true, avatarUrl: true } } },

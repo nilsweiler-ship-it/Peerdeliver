@@ -28,6 +28,7 @@ import { SOCKET_EVENTS } from '@peerdeliver/shared';
 import { showApiError } from '../../utils/apiError';
 import { ensureCodeRule } from '../../utils/codeRule';
 import { discloseBackgroundLocation } from '../../utils/locationDisclosure';
+import { openChat, CHAT_STATUSES } from '../../utils/openChat';
 
 const DRIVER_ACTIVE_STATUSES: DeliveryStatus[] = ['requested', 'offered', 'matched', 'accepted', 'picked_up', 'in_transit', 'disputed'];
 
@@ -122,6 +123,24 @@ function DeliveryActionCard({ delivery, navigation }: { delivery: DeliveryReques
           <Text style={styles.budgetValue}>CHF {delivery.budgetCHF.toFixed(0)}</Text>
         </View>
       </View>
+
+      {/* The sender is a stranger until now; the chat is how the two agree
+          on where and when. Reachable only from the Chat tab before. */}
+      {(CHAT_STATUSES as readonly string[]).includes(delivery.status) && navigation && (
+        <Button
+          title={t('chat.messageTo', { name: delivery.sender?.firstName ?? t('chat.theSender') })}
+          variant="outline"
+          onPress={() =>
+            openChat(
+              navigation,
+              delivery.id,
+              delivery.sender ? `${delivery.sender.firstName} ${delivery.sender.lastName}` : undefined,
+            )
+          }
+          style={styles.actionButton}
+          testID="open-chat"
+        />
+      )}
 
       {/* Offered: a sender picked this driver's route and is waiting on them.
           Decline is offered as plainly as accept — a driver who cannot fit a

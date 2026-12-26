@@ -233,7 +233,20 @@
     "quickAtAddress": "Ich bin an der Adresse",
     "quickThanks": "Danke!",
     "quickWhenArriving": "Wann kommst du etwa?",
-    "quickAtHome": "Ich bin zu Hause"
+    "quickAtHome": "Ich bin zu Hause",
+    "messageTo": "Nachricht an {{name}}",
+    "theSender": "sendende Person",
+    "read": "Gelesen",
+    "sent": "Gesendet",
+    "yesterday": "Gestern",
+    "sys": {
+      "driverConfirmed": "{{name}} ist für diese Lieferung bestätigt. Hier könnt ihr Ort und Zeit der Abholung abmachen.",
+      "driverWithdrew": "{{name}} kann diese Lieferung nicht mehr übernehmen. Sie ist wieder für andere Fahrende offen.",
+      "codesPaused": "Mehrmals wurde ein falscher Code eingegeben. Die Code-Eingabe ist für {{minutes}} Minuten pausiert.",
+      "codesLocked": "Zu viele falsche Codes. Die Code-Eingabe ist gesperrt – bitte melde dich bei hello@shlep.ch.",
+      "pickedUp": "Paket abgeholt. Die Lieferung ist unterwegs.",
+      "delivered": "Paket zugestellt. Danke!"
+    }
   },
   "profile": {
     "editProfile": "Profil bearbeiten",
