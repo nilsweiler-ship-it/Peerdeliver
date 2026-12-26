@@ -206,7 +206,12 @@
     "offerDeclined": "Abgelehnt. Die Lieferung ist wieder offen.",
     "searchingFromFallback": "Du hast noch keine Route veröffentlicht — wir zeigen dir vorerst Lieferungen rund um Zürich. Veröffentliche deine Strecke, dann passt die Liste zu deinen Fahrten.",
     "routeActive": "Aktiv",
-    "routeInactive": "Inaktiv"
+    "routeInactive": "Inaktiv",
+    "editRoute": "Route bearbeiten",
+    "saveChanges": "Änderungen speichern",
+    "routeSaved": "Route gespeichert.",
+    "pauseRoute": "Route pausieren",
+    "activateRoute": "Route wieder aktivieren"
   },
   "recipient": {
     "incomingDeliveries": "Eingehende Lieferungen",

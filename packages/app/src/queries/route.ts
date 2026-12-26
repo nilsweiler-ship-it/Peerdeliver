@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '../services/api';
-import type { DriverRoute, ApiResponse, CreateRouteInput } from '@peerdeliver/shared';
+import type { DriverRoute, ApiResponse, CreateRouteInput, EditRouteInput } from '@peerdeliver/shared';
 
 export function useMyRoutes(options?: { enabled?: boolean }) {
   return useQuery({
@@ -29,6 +29,19 @@ export function useCreateRoute() {
   return useMutation({
     mutationFn: async (input: CreateRouteInput) => {
       const { data } = await api.post<ApiResponse<DriverRoute>>('/routes', input);
+      return data.data!;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['routes'] });
+    },
+  });
+}
+
+export function useUpdateRoute() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, input }: { id: string; input: EditRouteInput }) => {
+      const { data } = await api.put<ApiResponse<DriverRoute>>(`/routes/${id}`, input);
       return data.data!;
     },
     onSuccess: () => {

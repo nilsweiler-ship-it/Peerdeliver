@@ -91,11 +91,16 @@ export function MyRoutesScreen({ navigation }: any) {
         {selectedRoute && (
           <View style={styles.actions}>
             <Button
-              title={
-                selectedRoute.isActive
-                  ? `${t('driver.toggleActive')}: OFF`
-                  : `${t('driver.toggleActive')}: ON`
-              }
+              title={t('driver.editRoute')}
+              testID="edit-route"
+              onPress={() => {
+                const r = selectedRoute;
+                setSelectedRoute(null);
+                navigation.navigate('PublishRoute', { route: r });
+              }}
+            />
+            <Button
+              title={selectedRoute.isActive ? t('driver.pauseRoute') : t('driver.activateRoute')}
               onPress={() => {
                 handleToggle(selectedRoute);
                 setSelectedRoute(null);

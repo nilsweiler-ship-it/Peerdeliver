@@ -65,6 +65,18 @@ async function assertOwnsRoute(routeId: string, userId: string): Promise<boolean
   return !!route && route.driverId === userId;
 }
 
+export async function update(req: Request<{ id: string }>, res: Response, next: NextFunction) {
+  try {
+    if (!(await assertOwnsRoute(req.params.id, req.user!.userId))) {
+      error(res, 'Not authorized', 403);
+      return;
+    }
+    success(res, await routeService.updateRoute(req.params.id, req.user!.userId, req.body));
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function toggleActive(req: Request<{ id: string }>, res: Response, next: NextFunction) {
   try {
     if (!(await assertOwnsRoute(req.params.id, req.user!.userId))) {

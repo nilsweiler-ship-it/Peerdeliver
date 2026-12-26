@@ -206,7 +206,12 @@
     "offerDeclined": "Refusé. La livraison est à nouveau ouverte.",
     "searchingFromFallback": "Vous n'avez pas encore publié de trajet — nous montrons pour l'instant les livraisons autour de Zurich. Publiez votre trajet et cette liste correspondra à vos déplacements.",
     "routeActive": "Active",
-    "routeInactive": "Inactive"
+    "routeInactive": "Inactive",
+    "editRoute": "Modifier le trajet",
+    "saveChanges": "Enregistrer",
+    "routeSaved": "Trajet enregistré.",
+    "pauseRoute": "Mettre le trajet en pause",
+    "activateRoute": "Réactiver le trajet"
   },
   "recipient": {
     "incomingDeliveries": "Livraisons à recevoir",

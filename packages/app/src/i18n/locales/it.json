@@ -206,7 +206,12 @@
     "offerDeclined": "Rifiutato. La consegna è di nuovo aperta.",
     "searchingFromFallback": "Non hai ancora pubblicato un percorso — per ora mostriamo le consegne intorno a Zurigo. Pubblica il tuo percorso e questa lista corrisponderà ai tuoi viaggi.",
     "routeActive": "Attiva",
-    "routeInactive": "Inattiva"
+    "routeInactive": "Inattiva",
+    "editRoute": "Modifica percorso",
+    "saveChanges": "Salva modifiche",
+    "routeSaved": "Percorso salvato.",
+    "pauseRoute": "Metti in pausa il percorso",
+    "activateRoute": "Riattiva il percorso"
   },
   "recipient": {
     "incomingDeliveries": "Consegne in arrivo",

@@ -206,7 +206,12 @@
     "offerDeclined": "Declined. The delivery is open again.",
     "searchingFromFallback": "You haven't published a route yet — for now we're showing deliveries around Zürich. Publish your route and this list will match your trips.",
     "routeActive": "Active",
-    "routeInactive": "Inactive"
+    "routeInactive": "Inactive",
+    "editRoute": "Edit route",
+    "saveChanges": "Save changes",
+    "routeSaved": "Route saved.",
+    "pauseRoute": "Pause route",
+    "activateRoute": "Activate route again"
   },
   "recipient": {
     "incomingDeliveries": "Incoming Deliveries",
