@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -14,9 +14,9 @@ import { useTranslation } from 'react-i18next';
 import { Button, Input, Card, AddressAutocomplete } from '../../components/ui';
 import type { AddressSelection } from '../../components/ui';
 import { BackChip, RouteLine, SegmentedControl, DayPicker } from '../../components/brand';
-import { useCreateRoute } from '../../queries/route';
+import { useCreateRoute, useUpdateRoute } from '../../queries/route';
 import { colors, spacing, typography, borderRadius } from '../../theme';
-import type { PackageSize, RouteType, DayOfWeek, CreateRouteInput } from '@peerdeliver/shared';
+import type { PackageSize, RouteType, DayOfWeek, CreateRouteInput, DriverRoute } from '@peerdeliver/shared';
 import { showApiError } from '../../utils/apiError';
 import { ensureCodeRule } from '../../utils/codeRule';
 
@@ -42,20 +42,35 @@ const HOURS = Array.from({ length: 24 }, (_, i) => {
 });
 
 
-export function PublishRouteScreen({ navigation }: any) {
+export function PublishRouteScreen({ navigation, route: navRoute }: any) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const createRoute = useCreateRoute();
+  const updateRoute = useUpdateRoute();
 
-  const [origin, setOrigin] = useState<AddressSelection | null>(null);
-  const [destination, setDestination] = useState<AddressSelection | null>(null);
-  const [routeType, setRouteType] = useState<RouteType>('one_time');
-  const [recurringDays, setRecurringDays] = useState<DayOfWeek[]>([]);
-  const [departureHour, setDepartureHour] = useState(8);
-  const [availableSize, setAvailableSize] = useState<PackageSize>('M');
-  const [maxDetour, setMaxDetour] = useState('15');
+  // Opened from "Bearbeiten" on one of the driver's routes: the same form,
+  // filled in, saving over that route instead of publishing a new one.
+  const editing: DriverRoute | undefined = navRoute?.params?.route;
+
+  const [origin, setOrigin] = useState<AddressSelection | null>(
+    editing ? { label: editing.originAddress, point: editing.originPoint } : null,
+  );
+  const [destination, setDestination] = useState<AddressSelection | null>(
+    editing ? { label: editing.destinationAddress, point: editing.destinationPoint } : null,
+  );
+  const [routeType, setRouteType] = useState<RouteType>(editing?.routeType ?? 'one_time');
+  const [recurringDays, setRecurringDays] = useState<DayOfWeek[]>(
+    (editing?.recurringDays as DayOfWeek[] | undefined) ?? [],
+  );
+  const [departureHour, setDepartureHour] = useState(
+    editing ? new Date(editing.departureTime).getHours() : 8,
+  );
+  const [availableSize, setAvailableSize] = useState<PackageSize>(editing?.availableSize ?? 'M');
+  const [maxDetour, setMaxDetour] = useState(String(editing?.maxDetourMinutes ?? 15));
   const [notes, setNotes] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const hourScroll = useRef<ScrollView>(null);
+  const hourScrolled = useRef(false);
 
   const handleSubmit = async () => {
     const newErrors: Record<string, string> = {};
@@ -72,6 +87,13 @@ export function PublishRouteScreen({ navigation }: any) {
     const departure = new Date(now);
     departure.setDate(departure.getDate() + 1);
     departure.setHours(departureHour, 0, 0, 0);
+    // An edit keeps the route's own day and changes only the hour, unless that
+    // day has passed (then: tomorrow, as for a new route).
+    if (editing) {
+      const kept = new Date(editing.departureTime);
+      kept.setHours(departureHour, 0, 0, 0);
+      if (routeType === 'recurring' || kept.getTime() > now.getTime()) departure.setTime(kept.getTime());
+    }
 
     const input: CreateRouteInput = {
       originAddress: origin!.label,
@@ -87,8 +109,13 @@ export function PublishRouteScreen({ navigation }: any) {
 
     if (!(await ensureCodeRule(t))) return;
     try {
-      await createRoute.mutateAsync(input);
-      Alert.alert(t('driver.publishSuccess'));
+      if (editing) {
+        await updateRoute.mutateAsync({ id: editing.id, input });
+        Alert.alert(t('driver.routeSaved'));
+      } else {
+        await createRoute.mutateAsync(input);
+        Alert.alert(t('driver.publishSuccess'));
+      }
       navigation.navigate('MyRoutes');
     } catch (err: any) {
       showApiError(err, t, navigation);
@@ -109,7 +136,7 @@ export function PublishRouteScreen({ navigation }: any) {
         {/* Header */}
         <View style={styles.header}>
           <BackChip onPress={() => navigation.goBack()} />
-          <Text style={styles.title}>{t('driver.publishRoute')}</Text>
+          <Text style={styles.title}>{editing ? t('driver.editRoute') : t('driver.publishRoute')}</Text>
         </View>
 
         {/* Addresses — RouteLine motif framing the two autocomplete fields */}
@@ -117,12 +144,14 @@ export function PublishRouteScreen({ navigation }: any) {
           <AddressAutocomplete
             label={t('driver.originAddress')}
             onSelect={setOrigin}
+            initialLabel={editing?.originAddress}
             placeholder={t('sender.fromLocation')}
             error={errors.origin}
           />
           <AddressAutocomplete
             label={t('driver.destinationAddress')}
             onSelect={setDestination}
+            initialLabel={editing?.destinationAddress}
             placeholder={t('sender.toLocation')}
             error={errors.destination}
           />
@@ -162,6 +191,7 @@ export function PublishRouteScreen({ navigation }: any) {
         <Card style={styles.section}>
           <Text style={styles.sectionTitle}>{t('driver.departureTime')}</Text>
           <ScrollView
+            ref={hourScroll}
             horizontal
             showsHorizontalScrollIndicator={false}
             style={styles.timeScroll}
@@ -171,6 +201,16 @@ export function PublishRouteScreen({ navigation }: any) {
               return (
                 <TouchableOpacity
                   key={h.value}
+                  // Bring the chosen hour into view (an edited 18:00 route
+                  // otherwise opens on 00:00-04:00 with nothing selected).
+                  onLayout={
+                    selected && !hourScrolled.current
+                      ? (e) => {
+                          hourScrolled.current = true;
+                          hourScroll.current?.scrollTo({ x: Math.max(0, e.nativeEvent.layout.x - 40), animated: false });
+                        }
+                      : undefined
+                  }
                   activeOpacity={0.85}
                   style={[styles.timeChip, selected && styles.timeChipSelected]}
                   onPress={() => setDepartureHour(h.value)}
@@ -227,9 +267,9 @@ export function PublishRouteScreen({ navigation }: any) {
         </Card>
 
         <Button
-          title={`${t('driver.publishRoute')}  →`}
+          title={editing ? t('driver.saveChanges') : `${t('driver.publishRoute')}  →`}
           onPress={handleSubmit}
-          loading={createRoute.isPending}
+          loading={createRoute.isPending || updateRoute.isPending}
           style={styles.submitButton}
         />
       </ScrollView>

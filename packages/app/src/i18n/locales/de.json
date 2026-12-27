@@ -206,7 +206,12 @@
     "offerDeclined": "Abgelehnt. Die Lieferung ist wieder offen.",
     "searchingFromFallback": "Du hast noch keine Route veröffentlicht — wir zeigen dir vorerst Lieferungen rund um Zürich. Veröffentliche deine Strecke, dann passt die Liste zu deinen Fahrten.",
     "routeActive": "Aktiv",
-    "routeInactive": "Inaktiv"
+    "routeInactive": "Inaktiv",
+    "editRoute": "Route bearbeiten",
+    "saveChanges": "Änderungen speichern",
+    "routeSaved": "Route gespeichert.",
+    "pauseRoute": "Route pausieren",
+    "activateRoute": "Route wieder aktivieren"
   },
   "recipient": {
     "incomingDeliveries": "Eingehende Lieferungen",
@@ -233,7 +238,20 @@
     "quickAtAddress": "Ich bin an der Adresse",
     "quickThanks": "Danke!",
     "quickWhenArriving": "Wann kommst du etwa?",
-    "quickAtHome": "Ich bin zu Hause"
+    "quickAtHome": "Ich bin zu Hause",
+    "messageTo": "Nachricht an {{name}}",
+    "theSender": "sendende Person",
+    "read": "Gelesen",
+    "sent": "Gesendet",
+    "yesterday": "Gestern",
+    "sys": {
+      "driverConfirmed": "{{name}} ist für diese Lieferung bestätigt. Hier könnt ihr Ort und Zeit der Abholung abmachen.",
+      "driverWithdrew": "{{name}} kann diese Lieferung nicht mehr übernehmen. Sie ist wieder für andere Fahrende offen.",
+      "codesPaused": "Mehrmals wurde ein falscher Code eingegeben. Die Code-Eingabe ist für {{minutes}} Minuten pausiert.",
+      "codesLocked": "Zu viele falsche Codes. Die Code-Eingabe ist gesperrt – bitte melde dich bei hello@shlep.ch.",
+      "pickedUp": "Paket abgeholt. Die Lieferung ist unterwegs.",
+      "delivered": "Paket zugestellt. Danke!"
+    }
   },
   "profile": {
     "editProfile": "Profil bearbeiten",

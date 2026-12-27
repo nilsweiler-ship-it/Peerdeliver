@@ -171,13 +171,9 @@ export function ChatScreen({ route, navigation }: any) {
             {name}
           </Text>
           <Text style={styles.headerStatus} numberOfLines={1}>
-            <Text style={styles.onlineDot}>● </Text>
-            Online · #PD-{shortRef(deliveryId)}
+            #PD-{shortRef(deliveryId)}
           </Text>
         </View>
-        <TouchableOpacity style={styles.callButton} activeOpacity={0.8}>
-          <Feather name="phone" size={18} color={colors.primary} />
-        </TouchableOpacity>
       </View>
 
       <KeyboardAvoidingView

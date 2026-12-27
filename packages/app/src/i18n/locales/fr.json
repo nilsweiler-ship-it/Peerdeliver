@@ -206,7 +206,12 @@
     "offerDeclined": "Refusé. La livraison est à nouveau ouverte.",
     "searchingFromFallback": "Vous n'avez pas encore publié de trajet — nous montrons pour l'instant les livraisons autour de Zurich. Publiez votre trajet et cette liste correspondra à vos déplacements.",
     "routeActive": "Active",
-    "routeInactive": "Inactive"
+    "routeInactive": "Inactive",
+    "editRoute": "Modifier le trajet",
+    "saveChanges": "Enregistrer",
+    "routeSaved": "Trajet enregistré.",
+    "pauseRoute": "Mettre le trajet en pause",
+    "activateRoute": "Réactiver le trajet"
   },
   "recipient": {
     "incomingDeliveries": "Livraisons à recevoir",
@@ -233,7 +238,20 @@
     "quickAtAddress": "Je suis à l'adresse",
     "quickThanks": "Merci !",
     "quickWhenArriving": "Tu arrives vers quelle heure ?",
-    "quickAtHome": "Je suis chez moi"
+    "quickAtHome": "Je suis chez moi",
+    "messageTo": "Écrire à {{name}}",
+    "theSender": "l'expéditeur",
+    "read": "Lu",
+    "sent": "Envoyé",
+    "yesterday": "Hier",
+    "sys": {
+      "driverConfirmed": "{{name}} est confirmé·e pour cette livraison. Convenez ici du lieu et de l’heure de prise en charge.",
+      "driverWithdrew": "{{name}} ne peut plus effectuer cette livraison. Elle est de nouveau ouverte aux autres conducteurs.",
+      "codesPaused": "Un code erroné a été saisi plusieurs fois. La saisie est suspendue pendant {{minutes}} minutes.",
+      "codesLocked": "Trop de codes erronés. La saisie est bloquée – contactez hello@shlep.ch.",
+      "pickedUp": "Colis récupéré. La livraison est en route.",
+      "delivered": "Colis livré. Merci !"
+    }
   },
   "profile": {
     "editProfile": "Modifier le profil",

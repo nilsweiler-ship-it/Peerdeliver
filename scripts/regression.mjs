@@ -320,7 +320,7 @@ console.log('\n#2b wrong-code lockout');
   const right = await call('POST', `/deliveries/${id}/verify-pickup`, D.tok, { code: pickupCode });
   check('while locked, even the right code is refused', guessedRight || right.s === 429, { s: right.s });
   const msgs = (await call('GET', `/chat/${id}/messages`, S.tok)).d ?? [];
-  check('sender is told in the chat', JSON.stringify(msgs).includes('wrong pickup codes'), { n: msgs.length });
+  check('sender is told in the chat', JSON.stringify(msgs).includes('§sys:codesPaused'), { n: msgs.length });
 }
 
 console.log('\n#5b nothing offered or paid out of order');
@@ -346,7 +346,7 @@ console.log('\n#7b driver backing out is announced');
   const id = await toAccepted();
   await call('PATCH', `/deliveries/${id}/status`, D.tok, { status: 'cancelled', cancelReason: 'flat tyre' });
   const msgs = (await call('GET', `/chat/${id}/messages`, S.tok)).d ?? [];
-  check('sender sees a chat message', JSON.stringify(msgs).includes('can no longer do this delivery'), { n: msgs.length });
+  check('sender sees a chat message', JSON.stringify(msgs).includes('§sys:driverWithdrew'), { n: msgs.length });
 }
 
 // ── P1: ID verification before driving ─────────────────────────────────
@@ -606,6 +606,45 @@ console.log('\nconsent and code rule');
     deliveryWindowEnd: new Date(Date.now() + 62 * DAY).toISOString(),
   }));
   check('booking more than 60 days ahead is refused', far.s === 400, { s: far.s, e: far.j?.error });
+}
+
+console.log('\n#chat people on the delivery, notices as tokens');
+{
+  const id = await toAccepted();
+  const asSender = await get(id, S);
+  check('sender sees the driver on the delivery', asSender?.driver?.id === D.id && !!asSender?.driver?.firstName, { driver: asSender?.driver });
+  const asDriver = await get(id, D);
+  check('driver sees the sender on the delivery', asDriver?.sender?.id === S.id && asDriver?.sender?.licensePlate === undefined, { sender: asDriver?.sender });
+  const mine = await call('GET', '/deliveries/mine', S.tok);
+  check('the list carries the driver too', mine.d?.find((d) => d.id === id)?.driver?.id === D.id, { s: mine.s });
+  const msgs = (await call('GET', `/chat/${id}/messages`, S.tok)).d ?? [];
+  check('confirmation notice is a token, not English', JSON.stringify(msgs).includes('§sys:driverConfirmed|driver'), { msgs: msgs.map((m) => m.content) });
+  const fake = await call('POST', `/chat/${id}/messages`, D.tok, { content: '§sys:delivered' });
+  check('a user cannot post a fake notice', fake.s === 400, { s: fake.s });
+  const ok = await call('POST', `/chat/${id}/messages`, D.tok, { content: 'Bin um 18 Uhr da' });
+  check('normal messages still go through', ok.s === 201, { s: ok.s, e: ok.j?.error });
+}
+
+console.log('\n#routes can be edited');
+{
+  const body = {
+    originAddress: ZH.label, originPoint: ZH.point, destinationAddress: WI.label, destinationPoint: WI.point,
+    routeType: 'one_time', departureTime: new Date(Date.now() + DAY).toISOString(), availableSize: 'M', maxDetourMinutes: 10,
+  };
+  const r = await call('POST', '/routes', D.tok, body);
+  const rid = r.d?.id;
+  const edited = { ...body, destinationAddress: 'Bern', destinationPoint: { lat: 46.949, lng: 7.4391 }, availableSize: 'XL',
+    maxDetourMinutes: 25, routeType: 'recurring', recurringDays: ['MON', 'FRI'] };
+  const u = await call('PUT', `/routes/${rid}`, D.tok, edited);
+  check('owner can edit a route', u.s === 200 && u.d?.destinationAddress === 'Bern' && u.d?.availableSize === 'XL'
+    && u.d?.maxDetourMinutes === 25 && u.d?.routeType === 'recurring' && u.d?.recurringDays?.join() === 'MON,FRI'
+    && Math.abs(u.d?.destinationPoint?.lat - 46.949) < 1e-6, { s: u.s, d: u.d, e: u.j?.error });
+  const other = await call('PUT', `/routes/${rid}`, D2.tok, body);
+  check("another driver cannot edit someone's route", other.s === 403, { s: other.s });
+  const noDays = await call('PUT', `/routes/${rid}`, D.tok, { ...edited, recurringDays: [] });
+  check('edit is validated like a new route', noDays.s === 400, { s: noDays.s });
+  const back = await call('PUT', `/routes/${rid}`, D.tok, body);
+  check('recurring days are cleared when back to one-off', back.s === 200 && (back.d?.recurringDays ?? []).length === 0, { d: back.d });
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

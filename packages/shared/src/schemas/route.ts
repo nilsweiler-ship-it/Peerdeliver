@@ -20,7 +20,9 @@ const routeFields = z.object({
   maxDetourMinutes: z.number().int().min(0).max(60).default(15),
 });
 
-export const createRouteSchema = routeFields.superRefine((r, ctx) => {
+// The same rules apply when a route is edited: an edit replaces the route's
+// whole description, so it is checked like a new one.
+const checkRoute = (r: z.infer<typeof routeFields>, ctx: z.RefinementCtx) => {
   // A one-off trip that has already left can carry nothing. (A recurring
   // route's first departure may be in the past; it repeats.)
   if (r.routeType === 'one_time' && Date.parse(r.departureTime) < Date.now() - 60 * 60_000) {
@@ -30,7 +32,12 @@ export const createRouteSchema = routeFields.superRefine((r, ctx) => {
   if (r.routeType === 'recurring' && !(r.recurringDays && r.recurringDays.length)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['recurringDays'], message: 'Wähle mindestens einen Wochentag.' });
   }
-});
+};
+
+export const createRouteSchema = routeFields.superRefine(checkRoute);
+
+/** Body of PUT /routes/:id: the full route, as the edit form sends it. */
+export const editRouteSchema = routeFields.superRefine(checkRoute);
 
 export const updateRouteSchema = routeFields.partial().extend({
   isActive: z.boolean().optional(),
@@ -38,3 +45,4 @@ export const updateRouteSchema = routeFields.partial().extend({
 
 export type CreateRouteInput = z.infer<typeof createRouteSchema>;
 export type UpdateRouteInput = z.infer<typeof updateRouteSchema>;
+export type EditRouteInput = z.infer<typeof editRouteSchema>;

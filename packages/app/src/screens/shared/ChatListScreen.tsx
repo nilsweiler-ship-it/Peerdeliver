@@ -6,7 +6,7 @@ import { useConversations } from '../../queries/chat';
 import { Avatar, EmptyState, LoadingSpinner } from '../../components/ui';
 import { useAuthStore } from '../../stores/authStore';
 import { useSocket } from '../../providers/SocketProvider';
-import { SOCKET_EVENTS } from '@peerdeliver/shared';
+import { SOCKET_EVENTS, parseSystemMessage } from '@peerdeliver/shared';
 import { colors, spacing, typography, borderRadius } from '../../theme';
 import type { Conversation } from '@peerdeliver/shared';
 import { useQueryClient } from '@tanstack/react-query';
@@ -33,6 +33,12 @@ export function ChatListScreen({ navigation }: any) {
     };
   }, [socket, queryClient]);
 
+  const previewOf = (content?: string) => {
+    if (!content) return '...';
+    const sys = parseSystemMessage(content);
+    return sys ? t(`chat.sys.${sys.key}`, { name: sys.name ?? '', minutes: sys.minutes ?? '' }) : content;
+  };
+
   const getOtherParticipant = (conversation: Conversation) => {
     return conversation.participants.find((p) => p.id !== userId) || conversation.participants[0];
   };
@@ -45,7 +51,7 @@ export function ChatListScreen({ navigation }: any) {
     if (diffDays === 0) {
       return date.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
     }
-    if (diffDays === 1) return 'Yesterday';
+    if (diffDays === 1) return t('chat.yesterday');
     return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
   };
 
@@ -82,7 +88,7 @@ export function ChatListScreen({ navigation }: any) {
             </View>
             <View style={styles.conversationFooter}>
               <Text style={[styles.preview, hasUnread && styles.previewBold]} numberOfLines={1}>
-                {item.lastMessage?.content || '...'}
+                {previewOf(item.lastMessage?.content)}
               </Text>
               {hasUnread && (
                 <View style={styles.unreadBadge}>

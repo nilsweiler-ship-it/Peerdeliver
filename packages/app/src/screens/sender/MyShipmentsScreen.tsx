@@ -17,6 +17,7 @@ import { EmptyState, LoadingSpinner, Modal, Button } from '../../components/ui';
 import { Avatar } from '../../components/ui/Avatar';
 import { LiveMap, RouteLine, StatusBadge, Pill, SegmentedControl } from '../../components/brand';
 import { useSocket } from '../../providers/SocketProvider';
+import { openChat } from '../../utils/openChat';
 import { colors, spacing, typography, borderRadius, shadow } from '../../theme';
 import type { DeliveryRequest, DeliveryStatus } from '@peerdeliver/shared';
 import { SOCKET_EVENTS } from '@peerdeliver/shared';
@@ -374,7 +375,7 @@ export function MyShipmentsScreen({ navigation }: any) {
                 driver={driverLoc}
               >
                 <View style={styles.mapOverlay}>
-                  <Pill label={trackingId} mono tone="glass" onDark style={styles.trackPill} />
+                  <Pill label={trackingId} mono tone="paper" style={styles.trackPill} />
                   <StatusBadge status={sel.status} />
                 </View>
               </LiveMap>
@@ -402,11 +403,20 @@ export function MyShipmentsScreen({ navigation }: any) {
                       {(sel.driver as any).licensePlate ? ` · ${(sel.driver as any).licensePlate}` : ''}
                     </Text>
                   </View>
+                  {/* Phone numbers are not shared between users; the chat is
+                      the one channel. The call button that sat here did nothing. */}
                   <View style={styles.contactRow}>
-                    <TouchableOpacity activeOpacity={0.85} style={styles.callBtn}>
-                      <Feather name="phone" size={17} color={colors.primary} />
-                    </TouchableOpacity>
-                    <TouchableOpacity activeOpacity={0.85} style={styles.chatBtn}>
+                    <TouchableOpacity
+                      activeOpacity={0.85}
+                      style={styles.chatBtn}
+                      accessibilityLabel={t('chat.messageTo', { name: sel.driver.firstName })}
+                      testID="open-chat"
+                      onPress={() => {
+                        const d = sel;
+                        setSelectedId(null);
+                        openChat(navigation, d.id, `${d.driver!.firstName} ${d.driver!.lastName}`);
+                      }}
+                    >
                       <Feather name="message-circle" size={17} color={colors.textInverse} />
                     </TouchableOpacity>
                   </View>
@@ -614,16 +624,20 @@ const styles = StyleSheet.create({
   },
 
   // ── Map hero ──
+  // No negative margin: the sheet clips its sides, which cut the map's left
+  // edge and the tracking pill on it in half.
   mapWrap: {
-    marginHorizontal: -spacing.lg,
     borderRadius: borderRadius.xl,
     overflow: 'hidden',
   },
+  // Both labels in one row at the top: at the bottom the status sat under the
+  // driver card that overlaps the map.
   mapOverlay: {
-    flex: 1,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
     padding: spacing.md,
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    alignItems: 'center',
   },
   trackPill: {
     alignSelf: 'flex-start',

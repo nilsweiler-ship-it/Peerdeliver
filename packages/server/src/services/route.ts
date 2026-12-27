@@ -1,5 +1,5 @@
 import { prisma } from '../config';
-import type { CreateRouteInput } from '@peerdeliver/shared';
+import type { CreateRouteInput, EditRouteInput } from '@peerdeliver/shared';
 import { assertCanTakeDeliveries, phoneOnlyDriversAllowed } from './driverEligibility';
 
 const ROUTE_COLS = `
@@ -70,6 +70,32 @@ export async function createRoute(driverId: string, input: CreateRouteInput) {
   `;
 
   return getRouteById(inserted[0].id);
+}
+
+/**
+ * Replace a route's description (addresses, time, days, space, detour).
+ *
+ * Open offers made against the route stay: a sender offered a specific parcel
+ * to this driver, and the driver still accepts or declines it. Whether the
+ * route is active is not part of an edit; that has its own switch.
+ */
+export async function updateRoute(id: string, driverId: string, input: EditRouteInput) {
+  await assertCanTakeDeliveries(driverId);
+  await prisma.$executeRaw`
+    UPDATE driver_routes SET
+      "originAddress" = ${input.originAddress},
+      "originPoint" = ST_SetSRID(ST_MakePoint(${input.originPoint.lng}, ${input.originPoint.lat}), 4326),
+      "destinationAddress" = ${input.destinationAddress},
+      "destinationPoint" = ST_SetSRID(ST_MakePoint(${input.destinationPoint.lng}, ${input.destinationPoint.lat}), 4326),
+      "routeType" = ${input.routeType}::"RouteType",
+      "departureTime" = ${new Date(input.departureTime)}::timestamp,
+      "recurringDays" = ${input.routeType === 'recurring' ? input.recurringDays ?? [] : []}::text[],
+      "availableSize" = ${input.availableSize}::"PackageSize",
+      "maxDetourMinutes" = ${input.maxDetourMinutes ?? 15},
+      "updatedAt" = NOW()
+    WHERE id = ${id} AND "driverId" = ${driverId}
+  `;
+  return getRouteById(id);
 }
 
 export async function getRoutesByDriver(driverId: string) {

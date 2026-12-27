@@ -2,7 +2,7 @@ import { prisma } from '../config';
 import { generateCode } from '../utils';
 import { AppError } from '../middleware';
 import type { CreateDeliveryInput, PackageSize } from '@peerdeliver/shared';
-import { sizesUpTo, ALL_SIZES, DELIVERY_STATUS_TRANSITIONS, computeCo2Saved } from '@peerdeliver/shared';
+import { sizesUpTo, ALL_SIZES, DELIVERY_STATUS_TRANSITIONS, computeCo2Saved, systemMessage } from '@peerdeliver/shared';
 import * as paymentService from './payment';
 import * as emailService from './email';
 import * as pushService from './push';
@@ -276,6 +276,39 @@ export async function discardUnpaidDelivery(id: string, actorId: string) {
   return { id, deleted: true };
 }
 
+/**
+ * Name, photo and car of the other party on each delivery.
+ *
+ * The delivery queries are raw SQL and never joined users, so `driver` was
+ * always missing: the sender's delivery screen never showed who was coming,
+ * and the chat button that lives on that card could not appear.
+ * One extra query for the whole list.
+ */
+export async function withParticipants<T extends { senderId: string; driverId?: string | null }>(
+  deliveries: T[],
+): Promise<Array<T & { sender?: unknown; driver?: unknown }>> {
+  const ids = [...new Set(deliveries.flatMap((d) => [d.senderId, d.driverId]).filter(Boolean) as string[])];
+  if (ids.length === 0) return deliveries;
+  const users = await prisma.user.findMany({
+    where: { id: { in: ids } },
+    select: {
+      id: true, firstName: true, lastName: true, avatarUrl: true, role: true,
+      averageRating: true, totalRatings: true, totalDeliveries: true,
+      carModel: true, licensePlate: true,
+    },
+  });
+  const byId = new Map(users.map((u) => [u.id, u]));
+  return deliveries.map((d) => {
+    const sender = byId.get(d.senderId);
+    const driver = d.driverId ? byId.get(d.driverId) : undefined;
+    return {
+      ...d,
+      sender: sender ? { ...sender, carModel: undefined, licensePlate: undefined } : undefined,
+      driver,
+    };
+  });
+}
+
 export async function getDeliveriesBySender(senderId: string) {
   const rows: RawDeliveryRow[] = await prisma.$queryRawUnsafe(
     `SELECT ${DELIVERY_COLS} FROM delivery_requests dr WHERE dr."senderId" = $1 AND (dr.status <> 'cancelled'::"DeliveryStatus" OR dr."cancelReason" IS DISTINCT FROM '${DISCARDED_UNPAID}') ORDER BY dr."createdAt" DESC`,
@@ -428,7 +461,7 @@ async function cancelDelivery(
       data: {
         deliveryRequestId: id,
         senderId: actorId,
-        content: `${driverName} can no longer do this delivery. It is open to other drivers again.`,
+        content: systemMessage('driverWithdrew', { name: ctx?.driver?.firstName }),
       },
     }).catch(() => {});
     if (ctx?.sender?.email) {
@@ -755,7 +788,7 @@ export async function acceptOffer(deliveryId: string, driverId: string) {
     data: {
       deliveryRequestId: deliveryId,
       senderId: driverId,
-      content: `${driver?.firstName ?? 'Driver'} has been confirmed for this delivery. You can now chat about pickup details.`,
+      content: systemMessage('driverConfirmed', { name: driver?.firstName }),
     },
   });
 
@@ -907,7 +940,7 @@ export async function confirmDelivery(deliveryId: string, senderId: string) {
     data: {
       deliveryRequestId: deliveryId,
       senderId: delivery.driverId!,
-      content: `${driver?.firstName ?? 'Driver'} has been confirmed for this delivery. You can now chat about pickup details.`,
+      content: systemMessage('driverConfirmed', { name: driver?.firstName }),
     },
   });
 
@@ -983,8 +1016,8 @@ async function checkHandoverCode(
         deliveryRequestId: deliveryId,
         senderId: driverId,
         content: n >= CODE_HARD_LIMIT
-          ? 'Too many wrong codes were entered for this delivery. Code entry is locked; please contact support.'
-          : `Several wrong ${label} codes were entered. Code entry is paused for ${CODE_LOCK_MINUTES} minutes.`,
+          ? systemMessage('codesLocked')
+          : systemMessage('codesPaused', { minutes: CODE_LOCK_MINUTES }),
       },
     }).catch(() => {});
     throw new AppError(429, 'Zu viele falsche Codes. Die Code-Eingabe ist vorübergehend gesperrt.');
@@ -1021,7 +1054,7 @@ export async function verifyPickup(deliveryId: string, driverId: string, code: s
     data: {
       deliveryRequestId: deliveryId,
       senderId: driverId,
-      content: 'Package picked up. Delivery is in transit.',
+      content: systemMessage('pickedUp'),
     },
   });
 
@@ -1181,7 +1214,7 @@ export async function verifyDelivery(deliveryId: string, driverId: string, code:
     data: {
       deliveryRequestId: deliveryId,
       senderId: driverId,
-      content: 'Package delivered successfully!',
+      content: systemMessage('delivered'),
     },
   });
 

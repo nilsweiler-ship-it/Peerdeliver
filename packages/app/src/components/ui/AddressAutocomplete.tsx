@@ -32,6 +32,8 @@ interface AddressAutocompleteProps {
   onSelect: (address: AddressSelection | null) => void;
   /** Handle for UI tests; the suggestion list gets `${testID}-suggestions`. */
   testID?: string;
+  /** Address already chosen (editing a route): shown as the field's text. */
+  initialLabel?: string;
 }
 
 const DEBOUNCE_MS = 250;
@@ -47,8 +49,9 @@ export function AddressAutocomplete({
   error,
   onSelect,
   testID,
+  initialLabel,
 }: AddressAutocompleteProps) {
-  const [text, setText] = useState('');
+  const [text, setText] = useState(initialLabel ?? '');
   const [suggestions, setSuggestions] = useState<GeoAdminResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [showDropdown, setShowDropdown] = useState(false);

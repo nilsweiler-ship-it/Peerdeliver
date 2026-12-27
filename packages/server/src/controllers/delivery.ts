@@ -63,7 +63,8 @@ export async function getMine(req: Request, res: Response, next: NextFunction) {
       });
 
     const viewer = viewerOf(req, email);
-    success(res, deliveries.map((d) => deliveryService.redactForViewer(d, viewer)));
+    const withPeople = await deliveryService.withParticipants(deliveries);
+    success(res, withPeople.map((d) => deliveryService.redactForViewer(d, viewer)));
   } catch (err) {
     next(err);
   }
@@ -83,7 +84,8 @@ export async function getById(req: Request<{ id: string }>, res: Response, next:
       error(res, 'Delivery not found', 404);
       return;
     }
-    success(res, deliveryService.redactForViewer(delivery, viewer));
+    const [withPeople] = await deliveryService.withParticipants([delivery]);
+    success(res, deliveryService.redactForViewer(withPeople, viewer));
   } catch (err) {
     next(err);
   }

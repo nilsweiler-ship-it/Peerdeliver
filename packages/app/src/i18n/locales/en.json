@@ -206,7 +206,12 @@
     "offerDeclined": "Declined. The delivery is open again.",
     "searchingFromFallback": "You haven't published a route yet — for now we're showing deliveries around Zürich. Publish your route and this list will match your trips.",
     "routeActive": "Active",
-    "routeInactive": "Inactive"
+    "routeInactive": "Inactive",
+    "editRoute": "Edit route",
+    "saveChanges": "Save changes",
+    "routeSaved": "Route saved.",
+    "pauseRoute": "Pause route",
+    "activateRoute": "Activate route again"
   },
   "recipient": {
     "incomingDeliveries": "Incoming Deliveries",
@@ -233,7 +238,20 @@
     "quickAtAddress": "I'm at the address",
     "quickThanks": "Thanks!",
     "quickWhenArriving": "Roughly when will you arrive?",
-    "quickAtHome": "I'm home"
+    "quickAtHome": "I'm home",
+    "messageTo": "Message {{name}}",
+    "theSender": "the sender",
+    "read": "Read",
+    "sent": "Sent",
+    "yesterday": "Yesterday",
+    "sys": {
+      "driverConfirmed": "{{name}} is confirmed for this delivery. Use this chat to agree on pickup time and place.",
+      "driverWithdrew": "{{name}} can no longer do this delivery. It is open to other drivers again.",
+      "codesPaused": "A wrong code was entered several times. Code entry is paused for {{minutes}} minutes.",
+      "codesLocked": "Too many wrong codes. Code entry is locked – please contact hello@shlep.ch.",
+      "pickedUp": "Parcel picked up. The delivery is on its way.",
+      "delivered": "Parcel delivered. Thank you!"
+    }
   },
   "profile": {
     "editProfile": "Edit Profile",

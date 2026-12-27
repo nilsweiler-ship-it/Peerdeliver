@@ -206,7 +206,12 @@
     "offerDeclined": "Rifiutato. La consegna è di nuovo aperta.",
     "searchingFromFallback": "Non hai ancora pubblicato un percorso — per ora mostriamo le consegne intorno a Zurigo. Pubblica il tuo percorso e questa lista corrisponderà ai tuoi viaggi.",
     "routeActive": "Attiva",
-    "routeInactive": "Inattiva"
+    "routeInactive": "Inattiva",
+    "editRoute": "Modifica percorso",
+    "saveChanges": "Salva modifiche",
+    "routeSaved": "Percorso salvato.",
+    "pauseRoute": "Metti in pausa il percorso",
+    "activateRoute": "Riattiva il percorso"
   },
   "recipient": {
     "incomingDeliveries": "Consegne in arrivo",
@@ -233,7 +238,20 @@
     "quickAtAddress": "Sono all'indirizzo",
     "quickThanks": "Grazie!",
     "quickWhenArriving": "Verso che ora arrivi?",
-    "quickAtHome": "Sono a casa"
+    "quickAtHome": "Sono a casa",
+    "messageTo": "Scrivi a {{name}}",
+    "theSender": "il mittente",
+    "read": "Letto",
+    "sent": "Inviato",
+    "yesterday": "Ieri",
+    "sys": {
+      "driverConfirmed": "{{name}} è confermato/a per questa consegna. Accordatevi qui su luogo e ora del ritiro.",
+      "driverWithdrew": "{{name}} non può più effettuare questa consegna. È di nuovo aperta ad altri autisti.",
+      "codesPaused": "È stato inserito più volte un codice errato. L’inserimento è sospeso per {{minutes}} minuti.",
+      "codesLocked": "Troppi codici errati. L’inserimento è bloccato – contatta hello@shlep.ch.",
+      "pickedUp": "Pacco ritirato. La consegna è in viaggio.",
+      "delivered": "Pacco consegnato. Grazie!"
+    }
   },
   "profile": {
     "editProfile": "Modifica profilo",
