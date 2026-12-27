@@ -211,7 +211,10 @@
     "saveChanges": "Save changes",
     "routeSaved": "Route saved.",
     "pauseRoute": "Pause route",
-    "activateRoute": "Activate route again"
+    "activateRoute": "Activate route again",
+    "today": "Today",
+    "tomorrow": "Tomorrow",
+    "timePassed": "That time has passed. Pick a later hour or another day."
   },
   "recipient": {
     "incomingDeliveries": "Incoming Deliveries",
