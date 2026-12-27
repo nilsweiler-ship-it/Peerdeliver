@@ -211,7 +211,10 @@
     "saveChanges": "Änderungen speichern",
     "routeSaved": "Route gespeichert.",
     "pauseRoute": "Route pausieren",
-    "activateRoute": "Route wieder aktivieren"
+    "activateRoute": "Route wieder aktivieren",
+    "today": "Heute",
+    "tomorrow": "Morgen",
+    "timePassed": "Diese Zeit ist schon vorbei. Wähle eine spätere Stunde oder einen anderen Tag."
   },
   "recipient": {
     "incomingDeliveries": "Eingehende Lieferungen",

@@ -36,6 +36,21 @@ const toLower = (days: DayOfWeek[]) => days.map((d) => d.toLowerCase());
 const toUpper = (days: string[]) =>
   DAY_ORDER.filter((d) => days.includes(d.toLowerCase()));
 
+// A one-off trip can be up to four weeks ahead (it used to be always tomorrow).
+const DAYS_AHEAD = 28;
+
+function startOfDay(d: Date): Date {
+  const x = new Date(d);
+  x.setHours(0, 0, 0, 0);
+  return x;
+}
+
+function addDays(d: Date, n: number): Date {
+  const x = new Date(d);
+  x.setDate(x.getDate() + n);
+  return x;
+}
+
 const HOURS = Array.from({ length: 24 }, (_, i) => {
   const h = i.toString().padStart(2, '0');
   return { value: i, label: `${h}:00` };
@@ -43,7 +58,7 @@ const HOURS = Array.from({ length: 24 }, (_, i) => {
 
 
 export function PublishRouteScreen({ navigation, route: navRoute }: any) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const createRoute = useCreateRoute();
   const updateRoute = useUpdateRoute();
@@ -62,6 +77,23 @@ export function PublishRouteScreen({ navigation, route: navRoute }: any) {
   const [recurringDays, setRecurringDays] = useState<DayOfWeek[]>(
     (editing?.recurringDays as DayOfWeek[] | undefined) ?? [],
   );
+  const today = startOfDay(new Date());
+  const [departureDay, setDepartureDay] = useState<Date>(() => {
+    if (editing && editing.routeType === 'one_time') {
+      const d = startOfDay(new Date(editing.departureTime));
+      if (d.getTime() >= today.getTime()) return d;
+    }
+    return addDays(today, 1);
+  });
+  const dayOptions = Array.from({ length: DAYS_AHEAD }, (_, i) => addDays(today, i));
+  const dayLabel = (d: Date, i: number) =>
+    i === 0
+      ? t('driver.today')
+      : i === 1
+        ? t('driver.tomorrow')
+        : d.toLocaleDateString(i18n.language, { weekday: 'short', day: 'numeric', month: 'numeric' });
+  const isToday = departureDay.getTime() === today.getTime();
+  const nowHour = new Date().getHours();
   const [departureHour, setDepartureHour] = useState(
     editing ? new Date(editing.departureTime).getHours() : 8,
   );
@@ -71,6 +103,8 @@ export function PublishRouteScreen({ navigation, route: navRoute }: any) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const hourScroll = useRef<ScrollView>(null);
   const hourScrolled = useRef(false);
+  const dayScroll = useRef<ScrollView>(null);
+  const dayScrolled = useRef(false);
 
   const handleSubmit = async () => {
     const newErrors: Record<string, string> = {};
@@ -85,14 +119,24 @@ export function PublishRouteScreen({ navigation, route: navRoute }: any) {
     // or next occurrence of first selected day for recurring
     const now = new Date();
     const departure = new Date(now);
-    departure.setDate(departure.getDate() + 1);
-    departure.setHours(departureHour, 0, 0, 0);
-    // An edit keeps the route's own day and changes only the hour, unless that
-    // day has passed (then: tomorrow, as for a new route).
-    if (editing) {
-      const kept = new Date(editing.departureTime);
-      kept.setHours(departureHour, 0, 0, 0);
-      if (routeType === 'recurring' || kept.getTime() > now.getTime()) departure.setTime(kept.getTime());
+    if (routeType === 'one_time') {
+      // The chosen day at the chosen hour.
+      departure.setTime(departureDay.getTime());
+      departure.setHours(departureHour, 0, 0, 0);
+      if (departure.getTime() <= now.getTime()) {
+        setErrors({ time: t('driver.timePassed') });
+        return;
+      }
+    } else {
+      // Recurring: the weekdays carry the meaning; the date is a starting
+      // point. An edit keeps it, a new route starts tomorrow.
+      departure.setDate(departure.getDate() + 1);
+      departure.setHours(departureHour, 0, 0, 0);
+      if (editing) {
+        const kept = new Date(editing.departureTime);
+        kept.setHours(departureHour, 0, 0, 0);
+        departure.setTime(kept.getTime());
+      }
     }
 
     const input: CreateRouteInput = {
@@ -190,6 +234,35 @@ export function PublishRouteScreen({ navigation, route: navRoute }: any) {
         {/* Departure time */}
         <Card style={styles.section}>
           <Text style={styles.sectionTitle}>{t('driver.departureTime')}</Text>
+          {routeType === 'one_time' && (
+            <ScrollView ref={dayScroll} horizontal showsHorizontalScrollIndicator={false} style={styles.timeScroll}>
+              {dayOptions.map((d, i) => {
+                const selected = d.getTime() === departureDay.getTime();
+                return (
+                  <TouchableOpacity
+                    key={d.toISOString()}
+                    activeOpacity={0.85}
+                    testID={`route-day-${i}`}
+                    style={[styles.timeChip, selected && styles.timeChipSelected]}
+                    onLayout={
+                      selected && !dayScrolled.current
+                        ? (e) => {
+                            dayScrolled.current = true;
+                            dayScroll.current?.scrollTo({ x: Math.max(0, e.nativeEvent.layout.x - 40), animated: false });
+                          }
+                        : undefined
+                    }
+                    onPress={() => {
+                      setDepartureDay(d);
+                      if (errors.time) setErrors((e) => ({ ...e, time: '' }));
+                    }}
+                  >
+                    <Text style={[styles.timeChipText, selected && styles.timeChipTextSelected]}>{dayLabel(d, i)}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          )}
           <ScrollView
             ref={hourScroll}
             horizontal
@@ -212,8 +285,16 @@ export function PublishRouteScreen({ navigation, route: navRoute }: any) {
                       : undefined
                   }
                   activeOpacity={0.85}
-                  style={[styles.timeChip, selected && styles.timeChipSelected]}
-                  onPress={() => setDepartureHour(h.value)}
+                  style={[
+                    styles.timeChip,
+                    selected && styles.timeChipSelected,
+                    routeType === 'one_time' && isToday && h.value <= nowHour && styles.timeChipPast,
+                  ]}
+                  disabled={routeType === 'one_time' && isToday && h.value <= nowHour}
+                  onPress={() => {
+                    setDepartureHour(h.value);
+                    if (errors.time) setErrors((e) => ({ ...e, time: '' }));
+                  }}
                 >
                   <Text style={[styles.timeChipText, selected && styles.timeChipTextSelected]}>
                     {h.label}
@@ -222,6 +303,7 @@ export function PublishRouteScreen({ navigation, route: navRoute }: any) {
               );
             })}
           </ScrollView>
+          {!!errors.time && <Text style={styles.timeError}>{errors.time}</Text>}
         </Card>
 
         {/* Capacity & Detour */}
@@ -316,6 +398,8 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     marginHorizontal: spacing.xs,
   },
+  timeChipPast: { opacity: 0.35 },
+  timeError: { ...typography.caption, color: colors.error, marginTop: spacing.sm },
   timeChipSelected: {
     backgroundColor: colors.surfaceSelected,
     borderColor: colors.primary,

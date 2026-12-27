@@ -211,7 +211,10 @@
     "saveChanges": "Enregistrer",
     "routeSaved": "Trajet enregistré.",
     "pauseRoute": "Mettre le trajet en pause",
-    "activateRoute": "Réactiver le trajet"
+    "activateRoute": "Réactiver le trajet",
+    "today": "Aujourd'hui",
+    "tomorrow": "Demain",
+    "timePassed": "Cette heure est passée. Choisissez une heure plus tardive ou un autre jour."
   },
   "recipient": {
     "incomingDeliveries": "Livraisons à recevoir",
