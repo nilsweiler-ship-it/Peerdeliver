@@ -42,7 +42,11 @@
     "vehicleInfo": "Informations sur le véhicule",
     "licensePlate": "Plaque d'immatriculation",
     "carModel": "Modèle du véhicule",
-    "maxLoad": "Charge max. (kg)"
+    "maxLoad": "Charge max. (kg)",
+    "choiceSend": "Envoyer et recevoir",
+    "choiceSendCaption": "Envoyer quelque chose, se faire livrer un achat ou recevoir un colis.",
+    "choiceCarry": "Transporter aussi des colis",
+    "choiceCarryCaption": "Prendre aussi des colis pour d’autres lors de vos trajets, contre rémunération."
   },
   "tabs": {
     "home": "Accueil",
@@ -150,7 +154,22 @@
     "deleteUnpaid": "Supprimer la livraison",
     "deleteUnpaidConfirmTitle": "Supprimer cette livraison ?",
     "deleteUnpaidConfirmBody": "Elle disparaîtra de votre liste. Cette action est irréversible.",
-    "packagingNoneHint": "Option la plus sobre en CO₂"
+    "packagingNoneHint": "Option la plus sobre en CO₂",
+    "autoFillResult": "Détecté : taille {{size}}, environ {{kg}} kg. Vous pouvez modifier les deux.",
+    "moreDetails": "Autres informations (facultatif)",
+    "whoHandsOver": "Qui remet le colis au conducteur ?",
+    "whoReceives": "Qui reçoit le colis ?",
+    "me": "Moi",
+    "someoneElse": "Quelqu’un d’autre",
+    "handoverHint": "Par exemple le vendeur, si vous avez acheté quelque chose. Il reçoit le code d’enlèvement par e-mail ou SMS, sans application. L’un des deux suffit.",
+    "handoverName": "Nom",
+    "handoverEmail": "E-mail",
+    "handoverPhone": "Numéro de portable",
+    "handoverNameRequired": "Veuillez indiquer le nom.",
+    "handoverContactRequired": "Veuillez indiquer un e-mail ou un numéro de portable.",
+    "receiveMeHint": "Vous recevez le code de livraison dans l’app et à {{email}}.",
+    "recipientOtherHint": "La personne reçoit le code de livraison par e-mail (et SMS si vous indiquez un numéro).",
+    "pickupCodeSentTo": "{{name}} a reçu ce code par e-mail/SMS et le donnera lors de la remise."
   },
   "driver": {
     "publishRoute": "Publier un trajet",
@@ -214,7 +233,8 @@
     "activateRoute": "Réactiver le trajet",
     "today": "Aujourd'hui",
     "tomorrow": "Demain",
-    "timePassed": "Cette heure est passée. Choisissez une heure plus tardive ou un autre jour."
+    "timePassed": "Cette heure est passée. Choisissez une heure plus tardive ou un autre jour.",
+    "pickupFrom": "À récupérer chez : {{name}}. Cette personne vous donnera le code d’enlèvement."
   },
   "recipient": {
     "incomingDeliveries": "Livraisons à recevoir",
@@ -268,7 +288,10 @@
     "roleUpdated": "Rôle mis à jour !",
     "shareLocation": "Partager la position",
     "shareLocationHint": "Permettre aux expéditeurs de vous suivre pendant la livraison",
-    "legal": "Mentions légales et politiques"
+    "legal": "Mentions légales et politiques",
+    "noRatingYet": "Pas encore d’évaluation",
+    "alsoCarry": "Je transporte aussi des colis",
+    "alsoCarryHint": "Activez si vous voulez prendre des colis pour d’autres lors de vos trajets. Envoyer et recevoir reste toujours possible."
   },
   "settings": {
     "title": "Paramètres",
@@ -441,7 +464,7 @@
     "myShipments": "Mes envois",
     "pickupCodeTitle": "CODE DE RETRAIT",
     "deliveryCodeTitle": "CODE DE LIVRAISON",
-    "marketplaceQuestion": "Envoi depuis une petite annonce ?",
+    "marketplaceQuestion": "Acheté quelque chose (Ricardo, Anibis …) ? Collez l’annonce",
     "marketplacePlaceholder": "Collez le titre ou le lien de l’annonce, p. ex. « IKEA Ektorp canapé 2 places »",
     "autoFill": "Remplir",
     "stepOf": "ÉTAPE {{n}} / {{total}}",

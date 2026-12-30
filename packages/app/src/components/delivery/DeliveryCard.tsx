@@ -11,9 +11,11 @@ import type { DeliveryRequest } from '@peerdeliver/shared';
 interface DeliveryCardProps {
   delivery: DeliveryRequest;
   onPress?: () => void;
+  /** Distance from the driver's search point, shown in the footer. */
+  distanceKm?: number;
 }
 
-export function DeliveryCard({ delivery, onPress }: DeliveryCardProps) {
+export function DeliveryCard({ delivery, onPress, distanceKm }: DeliveryCardProps) {
   const { t } = useTranslation();
 
   return (
@@ -36,6 +38,9 @@ export function DeliveryCard({ delivery, onPress }: DeliveryCardProps) {
           <Text style={styles.meta} numberOfLines={1}>
             {t(`ui.size${delivery.packageSize}`)} · {delivery.packageDescription || t('sender.packageSize')}
           </Text>
+          {distanceKm != null && (
+            <Text style={styles.meta}>{t('ui.kmAway', { km: distanceKm.toFixed(distanceKm < 10 ? 1 : 0) })}</Text>
+          )}
           {/* While a delivery is merely offered or requested, a driver id is
               set but nobody has agreed to anything. Showing their name here
               read as "this person is taking your parcel", which is not yet

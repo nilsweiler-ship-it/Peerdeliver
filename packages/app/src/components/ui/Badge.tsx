@@ -52,7 +52,5 @@ const styles = StyleSheet.create({
   },
   label: {
     ...typography.overline,
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
   },
 });

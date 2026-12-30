@@ -647,5 +647,21 @@ console.log('\n#routes can be edited');
   check('recurring days are cleared when back to one-off', back.s === 200 && (back.d?.recurringDays ?? []).length === 0, { d: back.d });
 }
 
+console.log('\n#buyer orders, seller hands over');
+{
+  const bad = await call('POST', '/deliveries', S.tok, body({ handoverName: 'Vera Verkäufer' }));
+  check('a handover name needs a way to reach them', bad.s === 400, { s: bad.s });
+  const id = await create({ handoverName: 'Vera Verkäufer', handoverEmail: 'vera.seller@example.com', handoverPhone: '079 123 45 67' });
+  const asS = await get(id, S);
+  check('sender sees the handover contact', asS?.handoverName === 'Vera Verkäufer' && asS?.handoverEmail === 'vera.seller@example.com', { d: asS });
+  await pay(id);
+  await call('PATCH', `/deliveries/${id}/assign`, D.tok);
+  const c = await call('PATCH', `/deliveries/${id}/confirm`, S.tok);
+  check('match with a handover contact goes through', c.s === 200, { s: c.s, e: c.j?.error });
+  const asD = await get(id, D);
+  check('driver sees whom to ask for, not their e-mail or number',
+    asD?.handoverName === 'Vera Verkäufer' && asD?.handoverEmail === undefined && asD?.handoverPhone === undefined && asD?.pickupCode === undefined, { d: asD });
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

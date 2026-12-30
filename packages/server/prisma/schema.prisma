@@ -142,6 +142,11 @@ model DeliveryRequest {
   /// thing a sender has for someone they met on a marketplace, and an SMS is
   /// more likely to be read before a handover than an email.
   recipientPhone      String?
+  // Person handing the parcel to the driver when it is not the sender (a
+  // seller, when the buyer orders). Gets the pickup code; needs no account.
+  handoverName        String?
+  handoverEmail       String?
+  handoverPhone       String?
   pickupLabel         String
   pickupPoint         Unsupported("geometry(Point, 4326)")
   deliveryLabel       String

@@ -12,6 +12,7 @@ import { assertDriverVerified, assertCanTakeDeliveries, assertNotSuspended } fro
 // All scalar columns (excluding raw geometry) with ST_AsGeoJSON for coordinates
 const DELIVERY_COLS = `
   dr.id, dr."senderId", dr."driverId", dr."recipientId", dr."recipientEmail", dr."recipientPhone",
+  dr."handoverName", dr."handoverEmail", dr."handoverPhone",
   dr."pickupLabel", dr."deliveryLabel",
   ST_AsGeoJSON(dr."pickupPoint") AS "pickupGeoJSON",
   ST_AsGeoJSON(dr."deliveryPoint") AS "deliveryGeoJSON",
@@ -33,6 +34,9 @@ interface RawDeliveryRow {
   recipientId?: string;
   recipientEmail?: string;
   recipientPhone?: string;
+  handoverName?: string | null;
+  handoverEmail?: string | null;
+  handoverPhone?: string | null;
   pickupLabel: string;
   pickupGeoJSON: string;
   deliveryLabel: string;
@@ -105,7 +109,9 @@ function isRecipientByEmail(d: { recipientEmail?: string | null }, viewer: Deliv
 }
 
 /** Fields only the sender sees: how they paid. */
-const SENDER_ONLY_FIELDS = ['twintRef', 'twintPhone', 'stripePaymentIntentId', 'stripeTransferId'] as const;
+// The person handing over is reachable by the sender only; the driver sees
+// their name (whom to ask for at the door) but no e-mail or number.
+const SENDER_ONLY_FIELDS = ['twintRef', 'twintPhone', 'stripePaymentIntentId', 'stripeTransferId', 'handoverEmail', 'handoverPhone'] as const;
 /** Fields the sender and the recipient see, but not the person carrying it. */
 const SENDER_AND_RECIPIENT_FIELDS = ['recipientEmail', 'recipientPhone'] as const;
 /**
@@ -200,12 +206,14 @@ export async function createDelivery(senderId: string, input: CreateDeliveryInpu
   const inserted: { id: string }[] = await prisma.$queryRaw`
     INSERT INTO delivery_requests (
       id, "senderId", "recipientId", "recipientEmail", "recipientPhone",
+      "handoverName", "handoverEmail", "handoverPhone",
       "pickupLabel", "pickupPoint", "deliveryLabel", "deliveryPoint",
       "packageSize", "packageWeight", "packageDescription", "packaging", "declaredValue",
       "budgetCHF", "deliveryWindowStart", "deliveryWindowEnd",
       status, "pickupCode", "deliveryCode", "createdAt", "updatedAt"
     ) VALUES (
       gen_random_uuid()::text, ${senderId}, ${recipientId}, ${recipientEmail}, ${recipientPhone},
+      ${input.handoverName?.trim() || null}, ${input.handoverEmail?.trim().toLowerCase() || null}, ${input.handoverPhone?.trim() || null},
       ${input.pickupAddress.label},
       ST_SetSRID(ST_MakePoint(${input.pickupAddress.point.lng}, ${input.pickupAddress.point.lat}), 4326),
       ${input.deliveryAddress.label},
@@ -569,6 +577,33 @@ export async function isDeliveryParticipant(deliveryId: string, userId: string):
   return row.senderId === userId || row.driverId === userId || row.recipientId === userId;
 }
 
+/**
+ * Tell the person handing over (when it is not the sender) who is coming and
+ * the pickup code. Called once a driver is confirmed, from both match paths.
+ */
+function notifyHandover(
+  ctx: NonNullable<Awaited<ReturnType<typeof notifyContext>>>,
+  driverName: string,
+): void {
+  const d = ctx.d as typeof ctx.d & { handoverName?: string | null; handoverEmail?: string | null; handoverPhone?: string | null };
+  if (!d.handoverName || !d.pickupCode) return;
+  const fmt = (x: string | Date) =>
+    new Date(x).toLocaleString('de-CH', { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Zurich' });
+  if (d.handoverEmail) {
+    emailService.sendHandoverPickup({
+      to: d.handoverEmail,
+      handoverName: d.handoverName,
+      senderName: ctx.sender?.firstName ?? 'Jemand',
+      driverName,
+      pickupAddress: d.pickupAddress.label,
+      window: `${fmt(d.deliveryWindowStart)} – ${fmt(d.deliveryWindowEnd)}`,
+      pickupCode: d.pickupCode,
+      language: ctx.sender?.language,
+    });
+  }
+  if (d.handoverPhone) smsService.notifyHandoverPickup(d.handoverPhone, driverName, d.pickupCode);
+}
+
 async function notifyContext(deliveryId: string) {
   const d = await getDeliveryById(deliveryId);
   if (!d) return null;
@@ -803,6 +838,7 @@ export async function acceptOffer(deliveryId: string, driverId: string) {
       language: ctx.sender.language,
     });
   }
+  if (ctx) notifyHandover(ctx, driver?.firstName ?? 'Eine fahrende Person');
   if (ctx?.d.senderId) {
     pushService.notifyDeliveryMatched(
       ctx.d.senderId,
@@ -956,6 +992,7 @@ export async function confirmDelivery(deliveryId: string, senderId: string) {
       language: ctx.sender.language,
     });
   }
+  if (ctx) notifyHandover(ctx, driver?.firstName ?? 'Eine fahrende Person');
   if (ctx?.d.senderId) {
     pushService.notifyDeliveryMatched(
       ctx.d.senderId,

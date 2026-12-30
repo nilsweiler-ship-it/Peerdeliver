@@ -30,7 +30,7 @@ export function StatusBadge({ status, label, dot = true, style }: StatusBadgePro
   const c = resolve(status);
   // Translated status name (status.* in the locale files); it showed the raw
   // English key — "IN TRANSIT", "DISPUTED" — in every language.
-  const text = (label ?? t(`status.${status}`, { defaultValue: status.replace(/_/g, ' ') })).toUpperCase();
+  const text = label ?? t(`status.${status}`, { defaultValue: status.replace(/_/g, ' ') });
   return (
     <View style={[styles.badge, { backgroundColor: c.bg }, style]}>
       {dot && <View style={[styles.dot, { backgroundColor: c.dot }]} />}
@@ -56,7 +56,5 @@ const styles = StyleSheet.create({
   },
   label: {
     ...typography.overline,
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
   },
 });

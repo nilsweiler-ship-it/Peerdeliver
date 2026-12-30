@@ -8,17 +8,11 @@ import { useNavigation } from '@react-navigation/native';
 import { useAuthStore } from '../../stores/authStore';
 import { useLogout } from '../../queries/auth';
 import { Badge } from '../../components/ui';
-import { GradientSurface, RouteWatermark, LeafMark, SegmentedControl, GrowthAvatar, growthStage } from '../../components/brand';
+import { GradientSurface, RouteWatermark, LeafMark, GrowthAvatar, growthStage } from '../../components/brand';
 import { api } from '../../services/api';
 import { colors, spacing, typography, borderRadius, shadow } from '../../theme';
 import type { UserRole } from '@peerdeliver/shared';
 
-const ROLE_OPTIONS: { key: UserRole; labelKey: string }[] = [
-  { key: 'sender', labelKey: 'auth.roleSender' },
-  { key: 'driver', labelKey: 'auth.roleDriver' },
-  { key: 'both', labelKey: 'auth.roleBoth' },
-  { key: 'recipient', labelKey: 'auth.roleRecipient' },
-];
 
 export function ProfileScreen() {
   const { t } = useTranslation();
@@ -68,7 +62,7 @@ export function ProfileScreen() {
             {user?.firstName} {user?.lastName}
           </Text>
           <Text style={styles.meta}>
-            ★ {rating} · {t('more.memberSince', { year: memberYear })}
+            {user?.averageRating ? `★ ${rating}` : t('profile.noRatingYet')} · {t('more.memberSince', { year: memberYear })}
           </Text>
           <View style={styles.stagePill}>
             <LeafMark size={11} color={colors.impact} />
@@ -105,30 +99,21 @@ export function ProfileScreen() {
         <Text style={styles.growthHint}>{t('profileExtra.treeGrows')}</Text>
       </View>
 
-      {/* Role — primary sender/driver toggle */}
-      <Text style={styles.sectionTitle}>{t('profile.changeRole')}</Text>
-      <SegmentedControl
-        segments={[
-          { key: 'sender', label: t('auth.roleSender') },
-          { key: 'driver', label: t('auth.roleDriver') },
-        ]}
-        value={user?.role === 'driver' ? 'driver' : 'sender'}
-        onChange={(key) => handleRoleChange(key as UserRole)}
-      />
-      <View style={styles.roleRow}>
-        {ROLE_OPTIONS.map((option) => (
-          <TouchableOpacity
-            key={option.key}
-            style={[styles.roleChip, user?.role === option.key && styles.roleChipActive]}
-            onPress={() => handleRoleChange(option.key)}
-            disabled={updatingRole}
-            activeOpacity={0.8}
-          >
-            <Text style={[styles.roleChipText, user?.role === option.key && styles.roleChipTextActive]}>
-              {t(option.labelKey)}
-            </Text>
-          </TouchableOpacity>
-        ))}
+      {/* One question instead of four roles (and a second control that showed
+          the same choice twice). Everyone can send and receive; the only real
+          choice is whether you also carry parcels. */}
+      <View style={styles.locationRow}>
+        <View style={styles.flex}>
+          <Text style={styles.locationLabel}>{t('profile.alsoCarry')}</Text>
+          <Text style={styles.locationHint}>{t('profile.alsoCarryHint')}</Text>
+        </View>
+        <Switch
+          value={isDriver}
+          disabled={updatingRole}
+          onValueChange={(on) => handleRoleChange(on ? 'both' : 'sender')}
+          trackColor={{ true: colors.primary, false: colors.border }}
+          testID="also-carry"
+        />
       </View>
 
       {/* LIFETIME IMPACT */}

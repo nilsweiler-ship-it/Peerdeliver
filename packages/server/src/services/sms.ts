@@ -255,3 +255,13 @@ export function notifyRecipientPickedUp(phone: string, route: string, deliveryCo
     `Shlep: Dein Paket ist unterwegs (${route}). Zustellcode: ${deliveryCode} — bitte der fahrenden Person bei der Übergabe nennen.`,
   );
 }
+
+/** The person handing over (no account) gets the pickup code by SMS too. */
+export function notifyHandoverPickup(phone: string, driverName: string, pickupCode: string): void {
+  const e164 = normaliseSwissPhone(phone);
+  if (!e164) return;
+  void sendSms(
+    e164,
+    `Shlep: ${driverName} holt bald ein Paket bei dir ab. Abholcode: ${pickupCode} — bitte bei der Übergabe nennen.`,
+  );
+}

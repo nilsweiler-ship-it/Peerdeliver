@@ -42,7 +42,11 @@
     "vehicleInfo": "Vehicle Information",
     "licensePlate": "License Plate",
     "carModel": "Car Model",
-    "maxLoad": "Max Load (kg)"
+    "maxLoad": "Max Load (kg)",
+    "choiceSend": "Send & receive parcels",
+    "choiceSendCaption": "Send something, have a purchase delivered, or receive a parcel.",
+    "choiceCarry": "Also carry parcels",
+    "choiceCarryCaption": "Also take parcels for others on your trips and get paid for it."
   },
   "tabs": {
     "home": "Home",
@@ -150,7 +154,22 @@
     "deleteUnpaid": "Delete delivery",
     "deleteUnpaidConfirmTitle": "Delete this delivery?",
     "deleteUnpaidConfirmBody": "It will disappear from your list. This cannot be undone.",
-    "packagingNoneHint": "Lowest-CO₂ option"
+    "packagingNoneHint": "Lowest-CO₂ option",
+    "autoFillResult": "Detected: size {{size}}, about {{kg}} kg. You can change both.",
+    "moreDetails": "More details (optional)",
+    "whoHandsOver": "Who hands the parcel to the driver?",
+    "whoReceives": "Who receives the parcel?",
+    "me": "Me",
+    "someoneElse": "Someone else",
+    "handoverHint": "For example the seller, if you bought something. They get the pickup code by e-mail or SMS and need no app. One of the two is enough.",
+    "handoverName": "Name",
+    "handoverEmail": "E-mail",
+    "handoverPhone": "Mobile number",
+    "handoverNameRequired": "Please enter the name.",
+    "handoverContactRequired": "Please enter an e-mail or mobile number.",
+    "receiveMeHint": "You get the delivery code in the app and at {{email}}.",
+    "recipientOtherHint": "They get the delivery code by e-mail (and SMS if you add a number).",
+    "pickupCodeSentTo": "{{name}} got this code by e-mail/SMS and will tell it at handover."
   },
   "driver": {
     "publishRoute": "Publish Route",
@@ -214,7 +233,8 @@
     "activateRoute": "Activate route again",
     "today": "Today",
     "tomorrow": "Tomorrow",
-    "timePassed": "That time has passed. Pick a later hour or another day."
+    "timePassed": "That time has passed. Pick a later hour or another day.",
+    "pickupFrom": "Pick up from: {{name}}. They will tell you the pickup code."
   },
   "recipient": {
     "incomingDeliveries": "Incoming Deliveries",
@@ -268,7 +288,10 @@
     "roleUpdated": "Role updated!",
     "shareLocation": "Share Location",
     "shareLocationHint": "Allow senders to track you during delivery",
-    "legal": "Legal & policies"
+    "legal": "Legal & policies",
+    "noRatingYet": "No rating yet",
+    "alsoCarry": "I also carry parcels",
+    "alsoCarryHint": "Turn on if you want to take parcels for others on your trips. You can always send and receive."
   },
   "settings": {
     "title": "Settings",
@@ -441,7 +464,7 @@
     "myShipments": "My shipments",
     "pickupCodeTitle": "PICKUP CODE",
     "deliveryCodeTitle": "DELIVERY CODE",
-    "marketplaceQuestion": "Shipping from a marketplace?",
+    "marketplaceQuestion": "Bought something (Ricardo, Tutti …)? Paste the ad",
     "marketplacePlaceholder": "Paste the listing title or a link, e.g. 'IKEA Ektorp 2-seat sofa'",
     "autoFill": "Auto-fill",
     "stepOf": "STEP {{n}} / {{total}}",

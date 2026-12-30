@@ -91,20 +91,7 @@ export function AvailableDeliveriesScreen({ navigation }: any) {
     ({ item }: { item: DeliveryRequest }) => {
       const distanceKm = (item as any).distanceKm as number | undefined;
       return (
-        <View>
-          {distanceKm != null && (
-            <View style={styles.distanceRow}>
-              <Pill
-                label={t('ui.kmAway', { km: distanceKm.toFixed(1) })}
-                icon="navigation"
-                iconColor={colors.destination}
-                mono
-                tone="sunken"
-              />
-            </View>
-          )}
-          <DeliveryCard delivery={item} onPress={() => setSelectedDelivery(item)} />
-        </View>
+        <DeliveryCard delivery={item} distanceKm={distanceKm} onPress={() => setSelectedDelivery(item)} />
       );
     },
     [],

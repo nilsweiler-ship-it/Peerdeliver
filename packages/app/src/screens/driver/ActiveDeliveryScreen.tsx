@@ -166,6 +166,12 @@ function DeliveryActionCard({ delivery, navigation }: { delivery: DeliveryReques
         </View>
       )}
 
+      {/* Someone other than the sender hands over (a seller): the driver
+          needs to know whom to ask for at the door. */}
+      {!!delivery.handoverName && ['matched', 'accepted'].includes(delivery.status) && (
+        <Text style={styles.handoverNote}>{t('driver.pickupFrom', { name: delivery.handoverName })}</Text>
+      )}
+
       {/* Matched: driver can start heading to pickup */}
       {delivery.status === 'matched' && (
         <Button
@@ -389,6 +395,11 @@ export function ActiveDeliveryScreen({ navigation }: any) {
 }
 
 const styles = StyleSheet.create({
+  handoverNote: {
+    ...typography.bodyStrong,
+    color: colors.text,
+    marginTop: spacing.sm,
+  },
   container: { flex: 1, backgroundColor: colors.background },
   scroll: { flex: 1 },
   content: { padding: spacing.md, paddingBottom: spacing.xxl },
