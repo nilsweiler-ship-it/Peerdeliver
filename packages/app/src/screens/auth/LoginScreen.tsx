@@ -13,10 +13,20 @@ import { useTranslation } from 'react-i18next';
 import { Button, Input } from '../../components/ui';
 import { GradientSurface, RouteWatermark, Seal, BrandMark, CO2Chip } from '../../components/brand';
 import { useLogin } from '../../queries/auth';
-import { colors, spacing, typography } from '../../theme';
+import { colors, spacing, typography, borderRadius } from '../../theme';
+import { setAppLanguage } from '../../i18n';
+
+// Language names in their own language: someone who does not read German
+// must be able to find theirs before they can read anything else.
+const LANGS = [
+  { key: 'de', label: 'Deutsch' },
+  { key: 'fr', label: 'Français' },
+  { key: 'it', label: 'Italiano' },
+  { key: 'en', label: 'English' },
+] as const;
 
 export function LoginScreen({ navigation }: any) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
   const login = useLogin();
   const [email, setEmail] = useState('');
@@ -41,7 +51,22 @@ export function LoginScreen({ navigation }: any) {
           keyboardShouldPersistTaps="handled"
         >
           <View style={styles.topRow}>
-            <Text style={styles.est}>EST. ZÜRICH · CH</Text>
+            <View style={styles.langRow}>
+              {LANGS.map((l) => {
+                const on = i18n.language?.startsWith(l.key);
+                return (
+                  <TouchableOpacity
+                    key={l.key}
+                    onPress={() => setAppLanguage(l.key)}
+                    style={[styles.langChip, on && styles.langChipOn]}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: on }}
+                  >
+                    <Text style={[styles.langText, on && styles.langTextOn]}>{l.label}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
             <Seal size={36} color={colors.signal} />
           </View>
 
@@ -120,10 +145,31 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
   },
-  est: {
-    ...typography.overline,
-    color: 'rgba(255,255,255,0.6)',
-    letterSpacing: 1.5,
+  langRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.xs,
+    flex: 1,
+  },
+  langChip: {
+    paddingHorizontal: spacing.sm,
+    minHeight: 36,
+    justifyContent: 'center',
+    borderRadius: borderRadius.full,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.3)',
+  },
+  langChipOn: {
+    backgroundColor: 'rgba(255,255,255,0.95)',
+    borderColor: 'transparent',
+  },
+  langText: {
+    ...typography.caption,
+    fontFamily: typography.bodyStrong.fontFamily,
+    color: 'rgba(255,255,255,0.85)',
+  },
+  langTextOn: {
+    color: colors.primary,
   },
   brandWrap: {
     marginTop: spacing.xl,

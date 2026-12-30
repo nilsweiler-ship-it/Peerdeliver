@@ -31,6 +31,8 @@ import {
   MAX_DECLARED_VALUE_CHF,
 } from '@peerdeliver/shared';
 import { parseLocaleNumber } from '../../utils/number';
+import { useAuthStore } from '../../stores/authStore';
+import { SegmentedControl } from '../../components/brand';
 
 /** Straight-line km. Good enough to anchor a price; no routing call needed. */
 function haversineKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
@@ -85,12 +87,25 @@ export function CreateRequestScreen({ navigation }: any) {
   const [weight, setWeight] = useState('');
   const [declaredValue, setDeclaredValue] = useState('');
   const [listingText, setListingText] = useState('');
+  // Marketplace import and the optional details start folded away: most
+  // people need neither, and every visible field is one more thing to read.
+  const [showListing, setShowListing] = useState(false);
+  const [showMore, setShowMore] = useState(false);
   const [autoFill, setAutoFill] = useState<ReturnType<typeof estimateSize> | null>(null);
 
   // Step 1: Addresses
   const [pickupAddress, setPickupAddress] = useState<AddressSelection | null>(null);
   const [deliveryAddress, setDeliveryAddress] = useState<AddressSelection | null>(null);
   const [recipientEmail, setRecipientEmail] = useState('');
+  const me = useAuthStore((s) => s.user);
+  // Who hands the parcel to the driver, and who takes it at the other end.
+  // "Someone else hands over, I receive" is the buyer of a second-hand item:
+  // they order and pay, the seller only needs the pickup code.
+  const [handoverBy, setHandoverBy] = useState<'me' | 'other'>('me');
+  const [receivedBy, setReceivedBy] = useState<'me' | 'other'>('other');
+  const [handoverName, setHandoverName] = useState('');
+  const [handoverEmail, setHandoverEmail] = useState('');
+  const [handoverPhone, setHandoverPhone] = useState('');
   // When the sender needs it. Previously not asked at all: every delivery was
   // stamped tomorrow-to-the-day-after, so a driver could not tell an urgent
   // parcel from a relaxed one and "same-day" was a claim with no field behind
@@ -141,13 +156,22 @@ export function CreateRequestScreen({ navigation }: any) {
       if (!deliveryAddress) newErrors.deliveryAddress = t('common.error');
       // Mandatory: the recipient's address is what creates their account and
       // brings them into the product.
-      if (!recipientEmail.trim()) {
-        newErrors.recipientEmail = t('sender.recipientEmailRequired', 'E-Mail der empfangenden Person ist erforderlich');
-      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientEmail.trim())) {
-        newErrors.recipientEmail = t('sender.recipientEmailInvalid', 'Diese E-Mail-Adresse sieht nicht gültig aus');
+      const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+      if (receivedBy === 'other') {
+        if (!recipientEmail.trim()) {
+          newErrors.recipientEmail = t('sender.recipientEmailRequired', 'E-Mail der empfangenden Person ist erforderlich');
+        } else if (!emailOk(recipientEmail)) {
+          newErrors.recipientEmail = t('sender.recipientEmailInvalid', 'Diese E-Mail-Adresse sieht nicht gültig aus');
+        }
+        if (recipientPhone.trim() && recipientPhone.replace(/\D/g, '').length < 9) {
+          newErrors.recipientPhone = t('sender.recipientPhoneInvalid', 'Diese Nummer sieht nicht gültig aus');
+        }
       }
-      if (recipientPhone.trim() && recipientPhone.replace(/\D/g, '').length < 9) {
-        newErrors.recipientPhone = t('sender.recipientPhoneInvalid', 'Diese Nummer sieht nicht gültig aus');
+      if (handoverBy === 'other') {
+        if (!handoverName.trim()) newErrors.handoverName = t('sender.handoverNameRequired');
+        if (!handoverEmail.trim() && !handoverPhone.trim()) newErrors.handoverEmail = t('sender.handoverContactRequired');
+        else if (handoverEmail.trim() && !emailOk(handoverEmail)) newErrors.handoverEmail = t('sender.recipientEmailInvalid', 'Diese E-Mail-Adresse sieht nicht gültig aus');
+        if (handoverPhone.trim() && handoverPhone.replace(/\D/g, '').length < 9) newErrors.handoverPhone = t('sender.recipientPhoneInvalid', 'Diese Nummer sieht nicht gültig aus');
       }
     } else if (step === 2) {
       if (budget <= 0) newErrors.budget = t('common.error');
@@ -163,6 +187,11 @@ export function CreateRequestScreen({ navigation }: any) {
     setWeight(String(est.weightKg));
     if (!description.trim()) setDescription(listingText.trim());
     setAutoFill(est);
+    // An item from a listing is almost always a purchase: the seller hands it
+    // over and the person ordering receives it. Preset that; both stay
+    // changeable on the next step.
+    setHandoverBy('other');
+    setReceivedBy('me');
   };
 
   const handleNext = () => {
@@ -216,8 +245,14 @@ export function CreateRequestScreen({ navigation }: any) {
       budgetCHF: budget,
       deliveryWindowStart: windowRange.start.toISOString(),
       deliveryWindowEnd: windowRange.end.toISOString(),
-      recipientEmail: recipientEmail.trim(),
-      ...(recipientPhone.trim() && { recipientPhone: recipientPhone.trim() }),
+      recipientEmail: receivedBy === 'me' ? (me?.email ?? recipientEmail).trim() : recipientEmail.trim(),
+      ...(receivedBy === 'other' && recipientPhone.trim() && { recipientPhone: recipientPhone.trim() }),
+      ...(receivedBy === 'me' && me?.phone && { recipientPhone: me.phone }),
+      ...(handoverBy === 'other' && {
+        handoverName: handoverName.trim(),
+        ...(handoverEmail.trim() && { handoverEmail: handoverEmail.trim() }),
+        ...(handoverPhone.trim() && { handoverPhone: handoverPhone.trim() }),
+      }),
     };
 
     try {
@@ -305,30 +340,10 @@ export function CreateRequestScreen({ navigation }: any) {
         {/* Step 0: Package Details */}
         {step === 0 && (
           <Card style={styles.stepCard}>
-            <View style={styles.autoFillCard}>
-              <Text style={styles.autoFillLabel}>{t('ui.marketplaceQuestion')}</Text>
-              <Input
-                value={listingText}
-                onChangeText={setListingText}
-                placeholder={t('ui.marketplacePlaceholder')}
-              />
-              <Button
-                title={t('ui.autoFill')}
-                onPress={handleAutoFill}
-                variant="outline"
-                style={styles.autoFillButton}
-              />
-              {autoFill && (
-                <Text style={styles.autoFillResult}>
-                  Detected: {autoFill.category} · size{' '}
-                  <Text style={styles.autoFillMono}>{autoFill.size}</Text> · ~
-                  <Text style={styles.autoFillMono}>{autoFill.weightKg}</Text> kg
-                </Text>
-              )}
-            </View>
-
             <Text style={styles.sectionTitle}>{t('sender.packageSize')}</Text>
-            <View style={styles.sizeRow}>
+            {/* Two by two, so each size has room for its plain-language
+                description instead of four squeezed columns. */}
+            <View style={styles.sizeGrid}>
               {SIZES.map((s) => {
                 const selected = packageSize === s.key;
                 return (
@@ -337,47 +352,14 @@ export function CreateRequestScreen({ navigation }: any) {
                     activeOpacity={0.85}
                     style={[styles.sizeOption, selected && styles.sizeSelected]}
                     onPress={() => setPackageSize(s.key)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected }}
                   >
-                    <Feather
-                      name="package"
-                      size={22}
-                      color={selected ? colors.primary : colors.textLight}
-                    />
-                    <Text style={[styles.sizeLabel, selected && styles.sizeLabelSelected]}>
-                      {s.key}
-                    </Text>
-                    <Text style={[styles.sizeDesc, selected && styles.sizeDescSelected]}>
-                      {t(s.labelKey)}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-
-            {/* Packaging feeds the CO2 figure: skipping a new box is a real
-                saving over a courier shipment, and it is one of the few things
-                a peer handover can offer that a parcel network cannot. */}
-            <Text style={styles.sectionTitle}>{t('sender.packaging', 'Verpackung')}</Text>
-            <View style={styles.packagingRow}>
-              {PACKAGING_OPTIONS.map((o) => {
-                const selected = packaging === o.key;
-                return (
-                  <TouchableOpacity
-                    key={o.key}
-                    activeOpacity={0.85}
-                    style={[styles.packagingOption, selected && styles.packagingSelected]}
-                    onPress={() => setPackaging(o.key)}
-                  >
-                    <Text
-                      style={[styles.packagingLabel, selected && styles.packagingLabelSelected]}
-                    >
-                      {t(o.labelKey, o.fallback)}
-                    </Text>
-                    {!!o.hint && (
-                      <Text style={[styles.packagingHint, selected && styles.packagingHintSelected]}>
-                        {t(o.hint)}
-                      </Text>
-                    )}
+                    <View style={styles.sizeHead}>
+                      <Feather name="package" size={20} color={selected ? colors.primary : colors.textSecondary} />
+                      <Text style={[styles.sizeLabel, selected && styles.sizeLabelSelected]}>{s.key}</Text>
+                    </View>
+                    <Text style={[styles.sizeDesc, selected && styles.sizeDescSelected]}>{t(s.labelKey)}</Text>
                   </TouchableOpacity>
                 );
               })}
@@ -393,28 +375,60 @@ export function CreateRequestScreen({ navigation }: any) {
               testID="create-description"
             />
 
-            <View style={styles.fieldRow}>
-              <View style={styles.fieldHalf}>
-                <Input
-                  label={t('sender.weightEstimate')}
-                  value={weight}
-                  onChangeText={setWeight}
-                  keyboardType="numeric"
-                  placeholder="0"
-                  style={styles.monoInput}
-                />
+            {/* Bought something on Ricardo, Tutti, Anibis? Paste the ad. */}
+            <TouchableOpacity style={styles.foldRow} onPress={() => setShowListing((v) => !v)} activeOpacity={0.8}>
+              <Feather name="link" size={18} color={colors.primary} />
+              <Text style={styles.foldText}>{t('ui.marketplaceQuestion')}</Text>
+              <Feather name={showListing ? 'chevron-up' : 'chevron-down'} size={20} color={colors.textSecondary} />
+            </TouchableOpacity>
+            {showListing && (
+              <View style={styles.autoFillCard}>
+                <Input value={listingText} onChangeText={setListingText} placeholder={t('ui.marketplacePlaceholder')} />
+                <Button title={t('ui.autoFill')} onPress={handleAutoFill} variant="outline" style={styles.autoFillButton} />
+                {autoFill && (
+                  <Text style={styles.autoFillResult}>
+                    {t('sender.autoFillResult', { size: autoFill.size, kg: autoFill.weightKg })}
+                  </Text>
+                )}
               </View>
-              <View style={styles.fieldHalf}>
-                <Input
-                  label={t('sender.declaredValue')}
-                  value={declaredValue}
-                  onChangeText={setDeclaredValue}
-                  keyboardType="numeric"
-                  placeholder="0"
-                  style={styles.monoInput}
-                />
+            )}
+
+            <TouchableOpacity style={styles.foldRow} onPress={() => setShowMore((v) => !v)} activeOpacity={0.8}>
+              <Feather name="sliders" size={18} color={colors.primary} />
+              <Text style={styles.foldText}>{t('sender.moreDetails')}</Text>
+              <Feather name={showMore ? 'chevron-up' : 'chevron-down'} size={20} color={colors.textSecondary} />
+            </TouchableOpacity>
+            {showMore && (
+              <View style={styles.moreBox}>
+                {/* Packaging feeds the CO2 figure. Defaults to none. */}
+                <Text style={styles.subTitle}>{t('sender.packaging', 'Verpackung')}</Text>
+                <View style={styles.packagingRow}>
+                  {PACKAGING_OPTIONS.map((o) => {
+                    const selected = packaging === o.key;
+                    return (
+                      <TouchableOpacity
+                        key={o.key}
+                        activeOpacity={0.85}
+                        style={[styles.packagingOption, selected && styles.packagingSelected]}
+                        onPress={() => setPackaging(o.key)}
+                      >
+                        <Text style={[styles.packagingLabel, selected && styles.packagingLabelSelected]}>
+                          {t(o.labelKey, o.fallback)}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+                <View style={styles.fieldRow}>
+                  <View style={styles.fieldHalf}>
+                    <Input label={t('sender.weightEstimate')} value={weight} onChangeText={setWeight} keyboardType="numeric" placeholder="0" />
+                  </View>
+                  <View style={styles.fieldHalf}>
+                    <Input label={t('sender.declaredValue')} value={declaredValue} onChangeText={setDeclaredValue} keyboardType="numeric" placeholder="0" />
+                  </View>
+                </View>
               </View>
-            </View>
+            )}
           </Card>
         )}
 
@@ -437,41 +451,81 @@ export function CreateRequestScreen({ navigation }: any) {
               testID="create-dropoff"
             />
 
-            {/* E-Mail ist Pflicht: sie legt das Konto der empfangenden Person
-                an und bringt sie damit ins Produkt. Die Telefonnummer ist
-                zusätzlich und optional — sie sorgt dafür, dass der Zustellcode
-                auch ankommt, wenn niemand seine Mail liest.
-                Beide Felder stehen nebeneinander statt hinter einem Umschalter:
-                so geht beim Wechseln nichts verloren. */}
-            <Input
-              label={`${t('sender.recipientEmail')} *`}
-              value={recipientEmail}
-              onChangeText={setRecipientEmail}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoCorrect={false}
-              textContentType="emailAddress"
-              placeholder={t('sender.recipientEmailPlaceholder')}
-              error={errors.recipientEmail}
-              testID="create-recipient-email"
+            {/* Who hands it over? "Someone else" is the seller when you
+                bought something: they get the pickup code by e-mail or SMS
+                and need no app. */}
+            <Text style={styles.subTitle}>{t('sender.whoHandsOver')}</Text>
+            <SegmentedControl
+              segments={[
+                { key: 'me', label: t('sender.me') },
+                { key: 'other', label: t('sender.someoneElse') },
+              ]}
+              value={handoverBy}
+              onChange={(k) => setHandoverBy(k as 'me' | 'other')}
             />
-            <Text style={styles.fieldHint}>
-              {t('sender.recipientEmailRequiredHint', 'Pflicht — die empfangende Person erhält damit Zugang zur Sendungsverfolgung.')}
-            </Text>
+            {handoverBy === 'other' && (
+              <View style={styles.personBox}>
+                <Text style={styles.fieldHint}>{t('sender.handoverHint')}</Text>
+                <Input label={t('sender.handoverName')} value={handoverName} onChangeText={setHandoverName} error={errors.handoverName} testID="create-handover-name" />
+                <Input
+                  label={t('sender.handoverEmail')}
+                  value={handoverEmail}
+                  onChangeText={setHandoverEmail}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  error={errors.handoverEmail}
+                  testID="create-handover-email"
+                />
+                <Input
+                  label={t('sender.handoverPhone')}
+                  value={handoverPhone}
+                  onChangeText={setHandoverPhone}
+                  keyboardType="phone-pad"
+                  placeholder="079 123 45 67"
+                  error={errors.handoverPhone}
+                />
+              </View>
+            )}
 
-            <Input
-              label={`${t('sender.recipientPhone', 'Telefon der empfangenden Person')} (${t('common.optional', 'optional')})`}
-              value={recipientPhone}
-              onChangeText={setRecipientPhone}
-              keyboardType="phone-pad"
-              autoCorrect={false}
-              textContentType="telephoneNumber"
-              placeholder="079 123 45 67"
-              error={errors.recipientPhone}
+            <Text style={styles.subTitle}>{t('sender.whoReceives')}</Text>
+            <SegmentedControl
+              segments={[
+                { key: 'me', label: t('sender.me') },
+                { key: 'other', label: t('sender.someoneElse') },
+              ]}
+              value={receivedBy}
+              onChange={(k) => setReceivedBy(k as 'me' | 'other')}
             />
-            <Text style={styles.fieldHint}>
-              {t('sender.recipientPhoneHint', 'Wir schicken den Zustellcode per SMS.')}
-            </Text>
+            {receivedBy === 'me' ? (
+              <Text style={styles.fieldHint}>{t('sender.receiveMeHint', { email: me?.email ?? '' })}</Text>
+            ) : (
+              <View style={styles.personBox}>
+                <Input
+                  label={t('sender.recipientEmail')}
+                  value={recipientEmail}
+                  onChangeText={setRecipientEmail}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  textContentType="emailAddress"
+                  placeholder={t('sender.recipientEmailPlaceholder')}
+                  error={errors.recipientEmail}
+                  testID="create-recipient-email"
+                />
+                <Input
+                  label={`${t('sender.recipientPhone', 'Telefon der empfangenden Person')} (${t('common.optional', 'optional')})`}
+                  value={recipientPhone}
+                  onChangeText={setRecipientPhone}
+                  keyboardType="phone-pad"
+                  autoCorrect={false}
+                  textContentType="telephoneNumber"
+                  placeholder="079 123 45 67"
+                  error={errors.recipientPhone}
+                />
+                <Text style={styles.fieldHint}>{t('sender.recipientOtherHint')}</Text>
+              </View>
+            )}
 
             {pickupAddress && deliveryAddress && (
               <View style={styles.routePreview}>
@@ -806,7 +860,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surfaceSelected,
   },
   packagingLabel: {
-    ...typography.bodyStrong,
+    ...typography.bodySmall,
+    fontFamily: typography.bodyStrong.fontFamily,
     color: colors.text,
   },
   packagingLabelSelected: {
@@ -884,19 +939,53 @@ const styles = StyleSheet.create({
   packagingHintSelected: {
     color: colors.impactText,
   },
-  sizeRow: {
+  sizeGrid: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: spacing.sm,
   },
-  sizeOption: {
+  sizeHead: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+  },
+  foldRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    minHeight: 52,
+    paddingVertical: spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  foldText: {
+    ...typography.bodyStrong,
+    color: colors.text,
     flex: 1,
-    paddingVertical: spacing.md,
+  },
+  moreBox: {
+    gap: spacing.md,
+  },
+  personBox: {
+    gap: spacing.sm,
+    marginTop: spacing.sm,
+  },
+  subTitle: {
+    ...typography.bodyStrong,
+    color: colors.text,
+    marginTop: spacing.md,
+    marginBottom: spacing.sm,
+  },
+  sizeOption: {
+    flexBasis: '47%',
+    flexGrow: 1,
+    padding: spacing.md,
     borderRadius: borderRadius.lg,
     borderWidth: 1.5,
     borderColor: colors.border,
     backgroundColor: colors.surface,
-    alignItems: 'center',
     gap: spacing.xs,
+    minHeight: 92,
   },
   sizeSelected: {
     borderColor: colors.primary,
@@ -910,9 +999,8 @@ const styles = StyleSheet.create({
     color: colors.primary,
   },
   sizeDesc: {
-    ...typography.caption,
-    color: colors.textLight,
-    textAlign: 'center',
+    ...typography.bodySmall,
+    color: colors.textSecondary,
   },
   sizeDescSelected: {
     color: colors.primaryDark,

@@ -57,7 +57,9 @@ export function RegisterScreen({ navigation }: any) {
   const [password, setPassword] = useState('');
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
-  const [role, setRole] = useState<RegisterRole>('both');
+  // Default: just sending. The driver fields only appear for people who choose
+  // to carry, which keeps the first form short for most new users.
+  const [role, setRole] = useState<RegisterRole>('sender');
   const [licensePlate, setLicensePlate] = useState('');
   const [carModel, setCarModel] = useState('');
   const [maxLoadKg, setMaxLoadKg] = useState('');
@@ -139,35 +141,24 @@ export function RegisterScreen({ navigation }: any) {
 
         {/* Hero role cards */}
         <View style={styles.roleCards}>
+          {/* Two plain choices instead of four roles. Receiving needs no
+              role (anyone gets parcels sent to their e-mail), and whoever
+              carries can always send too. */}
           <RoleCard
             icon="package"
             iconColor={colors.primary}
-            title={t('auth.roleSender')}
-            caption={t('ui.senderCaption')}
+            title={t('auth.choiceSend')}
+            caption={t('auth.choiceSendCaption')}
             selected={role === 'sender'}
             onPress={() => setRole('sender')}
           />
           <RoleCard
             icon="truck"
             iconColor={colors.destination}
-            title={t('auth.roleDriver')}
-            caption={t('ui.driverCaption')}
-            selected={role === 'driver'}
-            onPress={() => setRole('driver')}
-          />
-        </View>
-
-        {/* Secondary role options */}
-        <View style={styles.roleChips}>
-          <RoleChip
-            label={t('auth.roleBoth')}
+            title={t('auth.choiceCarry')}
+            caption={t('auth.choiceCarryCaption')}
             selected={role === 'both'}
             onPress={() => setRole('both')}
-          />
-          <RoleChip
-            label={t('auth.roleRecipient')}
-            selected={role === 'recipient'}
-            onPress={() => setRole('recipient')}
           />
         </View>
 

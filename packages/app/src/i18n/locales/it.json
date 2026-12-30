@@ -42,7 +42,11 @@
     "vehicleInfo": "Dati del veicolo",
     "licensePlate": "Targa",
     "carModel": "Modello del veicolo",
-    "maxLoad": "Carico max. (kg)"
+    "maxLoad": "Carico max. (kg)",
+    "choiceSend": "Inviare e ricevere",
+    "choiceSendCaption": "Spedire qualcosa, farsi consegnare un acquisto o ricevere un pacco.",
+    "choiceCarry": "Portare anche pacchi",
+    "choiceCarryCaption": "Portare anche pacchi per altri durante i tuoi viaggi e farti pagare."
   },
   "tabs": {
     "home": "Home",
@@ -150,7 +154,22 @@
     "deleteUnpaid": "Elimina consegna",
     "deleteUnpaidConfirmTitle": "Eliminare questa consegna?",
     "deleteUnpaidConfirmBody": "Scomparirà dal tuo elenco. Non si può annullare.",
-    "packagingNoneHint": "Opzione con meno CO₂"
+    "packagingNoneHint": "Opzione con meno CO₂",
+    "autoFillResult": "Rilevato: taglia {{size}}, circa {{kg}} kg. Puoi modificarli.",
+    "moreDetails": "Altri dettagli (facoltativo)",
+    "whoHandsOver": "Chi consegna il pacco all’autista?",
+    "whoReceives": "Chi riceve il pacco?",
+    "me": "Io",
+    "someoneElse": "Un’altra persona",
+    "handoverHint": "Per esempio il venditore, se hai comprato qualcosa. Riceve il codice di ritiro via e-mail o SMS, senza app. Basta uno dei due.",
+    "handoverName": "Nome",
+    "handoverEmail": "E-mail",
+    "handoverPhone": "Numero di cellulare",
+    "handoverNameRequired": "Indica il nome.",
+    "handoverContactRequired": "Indica un’e-mail o un numero di cellulare.",
+    "receiveMeHint": "Ricevi il codice di consegna nell’app e a {{email}}.",
+    "recipientOtherHint": "La persona riceve il codice di consegna via e-mail (e SMS se indichi un numero).",
+    "pickupCodeSentTo": "{{name}} ha ricevuto questo codice via e-mail/SMS e lo dirà alla consegna."
   },
   "driver": {
     "publishRoute": "Pubblica un tragitto",
@@ -214,7 +233,8 @@
     "activateRoute": "Riattiva il percorso",
     "today": "Oggi",
     "tomorrow": "Domani",
-    "timePassed": "Quest'ora è già passata. Scegli un'ora successiva o un altro giorno."
+    "timePassed": "Quest'ora è già passata. Scegli un'ora successiva o un altro giorno.",
+    "pickupFrom": "Ritiro da: {{name}}. Ti dirà il codice di ritiro."
   },
   "recipient": {
     "incomingDeliveries": "Consegne in arrivo",
@@ -268,7 +288,10 @@
     "roleUpdated": "Ruolo aggiornato!",
     "shareLocation": "Condividi posizione",
     "shareLocationHint": "Consenti ai mittenti di seguirti durante la consegna",
-    "legal": "Note legali e informative"
+    "legal": "Note legali e informative",
+    "noRatingYet": "Ancora nessuna valutazione",
+    "alsoCarry": "Porto anche pacchi",
+    "alsoCarryHint": "Attiva se vuoi portare pacchi per altri durante i tuoi viaggi. Inviare e ricevere è sempre possibile."
   },
   "settings": {
     "title": "Impostazioni",
@@ -441,7 +464,7 @@
     "myShipments": "Le mie spedizioni",
     "pickupCodeTitle": "CODICE DI RITIRO",
     "deliveryCodeTitle": "CODICE DI CONSEGNA",
-    "marketplaceQuestion": "Spedisci da un annuncio?",
+    "marketplaceQuestion": "Comprato qualcosa (Ricardo, Tutti …)? Incolla l’annuncio",
     "marketplacePlaceholder": "Incolla il titolo o il link dell’annuncio, ad es. «IKEA Ektorp divano 2 posti»",
     "autoFill": "Compila",
     "stepOf": "PASSO {{n}} / {{total}}",

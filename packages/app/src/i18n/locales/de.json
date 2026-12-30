@@ -42,7 +42,11 @@
     "vehicleInfo": "Fahrzeugangaben",
     "licensePlate": "Kennzeichen",
     "carModel": "Fahrzeugmodell",
-    "maxLoad": "Max. Zuladung (kg)"
+    "maxLoad": "Max. Zuladung (kg)",
+    "choiceSend": "Pakete schicken & bekommen",
+    "choiceSendCaption": "Etwas verschicken, ein gekauftes Teil liefern lassen oder ein Paket empfangen.",
+    "choiceCarry": "Auch Pakete mitnehmen",
+    "choiceCarryCaption": "Zusätzlich auf deinen Fahrten Pakete für andere transportieren und dafür bezahlt werden."
   },
   "tabs": {
     "home": "Start",
@@ -150,7 +154,22 @@
     "deleteUnpaid": "Lieferung löschen",
     "deleteUnpaidConfirmTitle": "Lieferung löschen?",
     "deleteUnpaidConfirmBody": "Die Lieferung verschwindet aus deiner Liste. Das lässt sich nicht rückgängig machen.",
-    "packagingNoneHint": "CO₂-ärmste Option"
+    "packagingNoneHint": "CO₂-ärmste Option",
+    "autoFillResult": "Erkannt: Grösse {{size}}, etwa {{kg}} kg. Du kannst beides ändern.",
+    "moreDetails": "Weitere Angaben (freiwillig)",
+    "whoHandsOver": "Wer übergibt das Paket der fahrenden Person?",
+    "whoReceives": "Wer nimmt das Paket entgegen?",
+    "me": "Ich",
+    "someoneElse": "Jemand anderes",
+    "handoverHint": "Zum Beispiel die Verkäuferin, wenn du etwas gekauft hast. Sie bekommt den Abholcode per E-Mail oder SMS und braucht keine App. Eins von beiden genügt.",
+    "handoverName": "Name",
+    "handoverEmail": "E-Mail",
+    "handoverPhone": "Handynummer",
+    "handoverNameRequired": "Bitte gib den Namen an.",
+    "handoverContactRequired": "Bitte gib eine E-Mail oder Handynummer an.",
+    "receiveMeHint": "Den Zustellcode bekommst du in der App und an {{email}}.",
+    "recipientOtherHint": "Die Person bekommt den Zustellcode per E-Mail (und SMS, wenn du eine Nummer angibst).",
+    "pickupCodeSentTo": "{{name}} hat diesen Code per E-Mail/SMS bekommen und nennt ihn bei der Übergabe."
   },
   "driver": {
     "publishRoute": "Route veröffentlichen",
@@ -214,7 +233,8 @@
     "activateRoute": "Route wieder aktivieren",
     "today": "Heute",
     "tomorrow": "Morgen",
-    "timePassed": "Diese Zeit ist schon vorbei. Wähle eine spätere Stunde oder einen anderen Tag."
+    "timePassed": "Diese Zeit ist schon vorbei. Wähle eine spätere Stunde oder einen anderen Tag.",
+    "pickupFrom": "Abholen bei: {{name}}. Sie oder er nennt dir den Abholcode."
   },
   "recipient": {
     "incomingDeliveries": "Eingehende Lieferungen",
@@ -268,7 +288,10 @@
     "roleUpdated": "Rolle aktualisiert!",
     "shareLocation": "Standort teilen",
     "shareLocationHint": "Sendenden erlauben, dich während der Lieferung zu verfolgen",
-    "legal": "Rechtliches & Richtlinien"
+    "legal": "Rechtliches & Richtlinien",
+    "noRatingYet": "Noch keine Bewertung",
+    "alsoCarry": "Ich nehme auch Pakete mit",
+    "alsoCarryHint": "Einschalten, wenn du auf deinen Fahrten Pakete für andere mitnehmen möchtest. Senden und empfangen kannst du immer."
   },
   "settings": {
     "title": "Einstellungen",
@@ -441,7 +464,7 @@
     "myShipments": "Meine Sendungen",
     "pickupCodeTitle": "ABHOLCODE",
     "deliveryCodeTitle": "LIEFERCODE",
-    "marketplaceQuestion": "Versand von einem Marktplatz?",
+    "marketplaceQuestion": "Etwas gekauft (Ricardo, Tutti …)? Inserat einfügen",
     "marketplacePlaceholder": "Titel oder Link des Inserats einfügen, z. B. «IKEA Ektorp 2er-Sofa»",
     "autoFill": "Ausfüllen",
     "stepOf": "SCHRITT {{n}} / {{total}}",

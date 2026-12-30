@@ -114,7 +114,7 @@ function DriverRatingCard({ deliveryId, onConfirm, onReject, confirming, rejecti
             {driver.firstName} {driver.lastName}
           </Text>
           <Text style={styles.requestDriverMeta}>
-            <Text style={styles.mono}>★ {stars}</Text> ({driver.totalRatings} {t('sender.ratings')})
+            {driver.averageRating ? <><Text style={styles.mono}>★ {stars}</Text> ({driver.totalRatings} {t('sender.ratings')})</> : t('profile.noRatingYet')}
           </Text>
           <Text style={styles.requestDriverSub}>
             <Text style={styles.mono}>{driver.totalDeliveries}</Text> {t('sender.completedDeliveries')}
@@ -554,7 +554,11 @@ export function MyShipmentsScreen({ navigation }: any) {
                   <Text style={styles.codeReminderTitle}>{t('sender.pickupCodeTitle')}</Text>
                 </View>
                 <Text style={styles.codeReminderValue}>{sel.pickupCode}</Text>
-                <Text style={styles.codeReminderHint}>{t('sender.pickupCodeHint')}</Text>
+                <Text style={styles.codeReminderHint}>
+                  {sel.handoverName
+                    ? t('sender.pickupCodeSentTo', { name: sel.handoverName })
+                    : t('sender.pickupCodeHint')}
+                </Text>
               </View>
             )}
 

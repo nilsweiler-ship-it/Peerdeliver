@@ -32,12 +32,12 @@ export function RouteCard({ route, onPress, showDriver = false }: RouteCardProps
       <Card style={styles.card}>
         <View style={styles.header}>
           {route.isActive ? (
-            <Badge label={t('driver.routeActive').toUpperCase()} variant="success" />
+            <Badge label={t('driver.routeActive')} variant="success" />
           ) : (
-            <Badge label={t('driver.routeInactive').toUpperCase()} variant="neutral" />
+            <Badge label={t('driver.routeInactive')} variant="neutral" />
           )}
           <Badge
-            label={(route.routeType === 'recurring' ? t('driver.recurring') : t('driver.oneTime')).toUpperCase()}
+            label={(route.routeType === 'recurring' ? t('driver.recurring') : t('driver.oneTime'))}
             variant="info"
           />
         </View>
@@ -147,6 +147,5 @@ const styles = StyleSheet.create({
   dayText: {
     ...typography.overline,
     color: colors.textSecondary,
-    textTransform: 'uppercase',
   },
 });

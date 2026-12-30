@@ -69,7 +69,7 @@ function ActionNeededCard({ delivery, onDone }: { delivery: any; onDone: () => v
             {driver.firstName} {driver.lastName}
           </Text>
           <Text style={styles.driverMeta}>
-            <Text style={styles.mono}>★ {stars}</Text> ({driver.totalRatings})
+            {driver.averageRating ? <><Text style={styles.mono}>★ {stars}</Text> ({driver.totalRatings})</> : t('profile.noRatingYet')}
             {driver.carModel ? ` · ${driver.carModel}` : ''}
           </Text>
         </View>

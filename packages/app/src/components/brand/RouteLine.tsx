@@ -20,11 +20,35 @@ interface RouteLineProps {
 const ORIGIN = colors.primaryLight; // moss filled dot
 const DEST = colors.destination; // terracotta hollow ring
 
+// A full address ("Zürich HB, Bahnhofplatz, 8001 Zürich") in one truncated
+// line ended up as "Zürich HB, Bahnhofpl…" everywhere. Split it instead: the
+// place in bold, the rest underneath.
 function label(e: Endpoint): string {
-  return typeof e === 'string' ? e : e.label;
+  if (typeof e !== 'string') return e.label;
+  const i = e.indexOf(',');
+  return i > 0 ? e.slice(0, i).trim() : e;
 }
 function sub(e: Endpoint): string | undefined {
-  return typeof e === 'string' ? undefined : e.sub;
+  if (typeof e !== 'string') return e.sub;
+  const i = e.indexOf(',');
+  return i > 0 ? e.slice(i + 1).trim() : undefined;
+}
+/** Town of an address: what follows the four-digit postcode. */
+function town(e: Endpoint): string | undefined {
+  const full = typeof e === 'string' ? e : `${e.label}, ${e.sub ?? ''}`;
+  const m = full.match(/\b\d{4}\s+([^,]+)/);
+  return m ? m[1].trim() : undefined;
+}
+/**
+ * One-line form for the compact row: the towns ("Zürich → Winterthur"), which
+ * fit and are what people scan for; the place names when both are in the
+ * same town.
+ */
+function compact(from: Endpoint, to: Endpoint): [string, string] {
+  const a = town(from);
+  const b = town(to);
+  if (a && b && a !== b) return [a, b];
+  return [label(from), label(to)];
 }
 
 /** The signature route motif: moss origin dot → dashed line → terracotta destination ring. */
@@ -41,12 +65,13 @@ export function RouteLine({
   const subColor = onDark ? 'rgba(255,255,255,0.6)' : colors.textSecondary;
 
   if (variant === 'horizontal') {
+    const [fromShort, toShort] = compact(from, to);
     return (
       <View style={[styles.hRow, style]}>
         <View style={[styles.dotFill, { backgroundColor: ORIGIN }]} />
         <View style={styles.hText}>
           <Text style={[styles.hLabel, { color: textColor }]} numberOfLines={1}>
-            {label(from)}
+            {fromShort}
           </Text>
         </View>
         <Svg width={28} height={8} style={styles.hDash}>
@@ -54,7 +79,7 @@ export function RouteLine({
         </Svg>
         <View style={styles.hText}>
           <Text style={[styles.hLabel, { color: textColor, textAlign: 'right' }]} numberOfLines={1}>
-            {label(to)}
+            {toShort}
           </Text>
         </View>
         <View style={[styles.dotRing, { borderColor: DEST }]} />
@@ -133,11 +158,12 @@ const styles = StyleSheet.create({
   },
   hText: {
     flexShrink: 1,
+    marginHorizontal: spacing.xs,
   },
   hLabel: {
-    ...typography.bodySmall,
+    ...typography.bodyStrong,
   } as TextStyle,
   hDash: {
-    marginHorizontal: spacing.sm,
+    marginHorizontal: spacing.xs,
   },
 });

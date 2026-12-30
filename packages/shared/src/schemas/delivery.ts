@@ -61,6 +61,12 @@ export const createDeliverySchema = z.object({
   // form, because a client-side rule is a suggestion, not a requirement.
   recipientEmail: z.string().email(),
   recipientPhone: z.string().min(6).max(25).optional(),
+  // Someone else hands the parcel over (the seller, when a buyer orders the
+  // delivery). With a name, at least one way to reach them is required: they
+  // get the pickup code, without it nobody can start the delivery.
+  handoverName: z.string().trim().min(1).max(80).optional(),
+  handoverEmail: z.string().email().optional(),
+  handoverPhone: z.string().min(6).max(25).optional(),
   // XL = beyond Swiss Post's Sperrgut ceiling; no postal alternative exists.
   packageSize: z.enum(['S', 'M', 'L', 'XL']),
   packageWeight: z.number().positive().optional(),
@@ -92,6 +98,12 @@ export const createDeliverySchema = z.object({
             ? `Über ${maxKg} kg können wir im Moment nicht transportieren.`
             : `Grösse ${d.packageSize} trägt höchstens ${maxKg} kg. Wähle eine grössere Grösse.`,
       });
+    }
+    if ((d.handoverEmail || d.handoverPhone) && !d.handoverName) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['handoverName'], message: 'Wie heisst die Person, die das Paket übergibt?' });
+    }
+    if (d.handoverName && !d.handoverEmail && !d.handoverPhone) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['handoverEmail'], message: 'Gib eine E-Mail oder Telefonnummer an, damit die Person den Abholcode bekommt.' });
     }
     const start = Date.parse(d.deliveryWindowStart);
     const end = Date.parse(d.deliveryWindowEnd);

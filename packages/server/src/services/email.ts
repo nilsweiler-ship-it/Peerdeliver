@@ -611,3 +611,62 @@ export function sendRecipientAnnounced(opts: {
 
   queue({ to: opts.to, subject: copy.subj, html: shell(body, copy.footer) });
 }
+
+// --------------------------------------------------------- handover ----
+
+const esc = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+const HANDOVER = {
+  de: {
+    subj: 'Abholung bei dir: dein Abholcode für Shlep',
+    h: 'Hallo {name}, {driver} holt das Paket bei dir ab',
+    p: '{sender} hat über Shlep eine Lieferung bestellt. Du musst nichts installieren. Wenn {driver} vorbeikommt, nennst du diesen Code. Erst damit gilt das Paket als abgeholt.',
+    lblWhere: 'Abholort', lblWhen: 'Zeitfenster', code: 'Abholcode', footer: 'Du bekommst diese E-Mail, weil {sender} dich als übergebende Person angegeben hat.',
+  },
+  en: {
+    subj: 'Pickup at your place: your Shlep pickup code',
+    h: 'Hi {name}, {driver} will collect the parcel from you',
+    p: '{sender} ordered a delivery through Shlep. You do not need to install anything. When {driver} arrives, tell them this code. Only then does the parcel count as picked up.',
+    lblWhere: 'Pickup address', lblWhen: 'Time window', code: 'Pickup code', footer: 'You are getting this e-mail because {sender} named you as the person handing over the parcel.',
+  },
+  fr: {
+    subj: 'Enlèvement chez vous : votre code Shlep',
+    h: 'Bonjour {name}, {driver} viendra chercher le colis chez vous',
+    p: '{sender} a commandé une livraison via Shlep. Vous n’avez rien à installer. Quand {driver} arrive, donnez-lui ce code. Ce n’est qu’ainsi que le colis est considéré comme enlevé.',
+    lblWhere: 'Adresse d’enlèvement', lblWhen: 'Créneau', code: 'Code d’enlèvement', footer: 'Vous recevez cet e-mail parce que {sender} vous a indiqué comme personne qui remet le colis.',
+  },
+  it: {
+    subj: 'Ritiro da te: il tuo codice Shlep',
+    h: 'Ciao {name}, {driver} ritirerà il pacco da te',
+    p: '{sender} ha ordinato una consegna tramite Shlep. Non devi installare nulla. Quando arriva {driver}, comunicagli questo codice. Solo così il pacco risulta ritirato.',
+    lblWhere: 'Indirizzo di ritiro', lblWhen: 'Fascia oraria', code: 'Codice di ritiro', footer: 'Ricevi questa e-mail perché {sender} ti ha indicato come persona che consegna il pacco.',
+  },
+} as const;
+
+/**
+ * The person handing the parcel over is not the sender (a seller, when the
+ * buyer ordered the delivery). They have no account, so the pickup code and
+ * the driver's name reach them here, once a driver is confirmed.
+ */
+export function sendHandoverPickup(opts: {
+  to: string;
+  handoverName: string;
+  senderName: string;
+  driverName: string;
+  pickupAddress: string;
+  window: string;
+  pickupCode: string;
+  language?: string | null;
+}): void {
+  const t = HANDOVER[lang(opts.language)];
+  const fill = (s: string) =>
+    s.replace('{name}', esc(opts.handoverName)).replace(/\{driver\}/g, esc(opts.driverName)).replace(/\{sender\}/g, esc(opts.senderName));
+  const body =
+    h1(fill(t.h)) +
+    p(fill(t.p)) +
+    facts(factRow(t.lblWhere, esc(opts.pickupAddress)) + factRow(t.lblWhen, esc(opts.window))) +
+    `<p style="margin:0 0 6px;font-size:13px;font-weight:700;color:${C.ink};">${t.code}</p>` +
+    codeBlock(opts.pickupCode);
+  queue({ to: opts.to, subject: t.subj, html: shell(body, fill(t.footer)) });
+}

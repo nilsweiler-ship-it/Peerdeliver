@@ -57,6 +57,9 @@ export interface DeliveryRequest {
   recipientId?: string;
   recipientEmail: string;
   recipientPhone?: string;
+  handoverName?: string | null;
+  handoverEmail?: string | null;
+  handoverPhone?: string | null;
   pickupAddress: Address;
   deliveryAddress: Address;
   packageSize: PackageSize;
